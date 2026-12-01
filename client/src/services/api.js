@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:4000/api';
+const API_URL = 'http://localhost:3000/api';
 
 export async function submitSymptomReport(report) {
   const response = await fetch(`${API_URL}/symptoms`, {
