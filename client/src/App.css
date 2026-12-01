@@ -310,4 +310,74 @@ select:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* Professional Readout */
+.professional-readout {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 24px;
+}
 
+.readout-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+
+.readout-filters label {
+  font-weight: 600;
+  font-size: 0.9 rem;
+}
+
+.readout-filters select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  color: #222;
+}
+
+.readout-report {
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.readout-report h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.readout-report p {
+  margin: 8px 0;
+}
+
+.readout-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.readout-pagination button {
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.readout-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .readout-filters {
+    grid-template-columns: 1fr;
+  }
+}

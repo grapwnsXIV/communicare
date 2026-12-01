@@ -41,7 +41,55 @@ async function getReports() {
     return await symptomStore.getAll();
 }
 
+const validStatuses = ['pending', 'reviewed', 'resolved'];
+
+async function getProfessionalReports(query = {}) {
+    const { status, severity, bodyPart } = query;
+
+    const filters = {};
+
+    if (status !== undefined) {
+        if (typeof status !== 'string' || !validStatuses.includes(status)) {
+            const error = new Error('Invalid report status');
+            error.status = 400;
+            throw error;
+        }
+        filters.status = status;
+    }
+
+    if (severity !== undefined) {
+        if (typeof severity !== 'string' || !validSeverities.includes(severity)) {
+            const error = new Error('Invalid severity level');
+            error.status = 400;
+            throw error;
+        }
+        filters.severity = severity;
+    }
+
+    if (bodyPart !== undefined) {
+        if (typeof bodyPart !== 'string' || !bodyPart.trim()) {
+            const error = new Error('Invalid body part');
+            error.status = 400;
+            throw error;
+        }
+        filters.bodyPart = bodyPart.trim();
+    }
+
+    try {
+        return await symptomStore.getPaginatedReports(filters, {
+            page: query.page ?? 1,
+            limit: query.limit ?? 5
+        });
+    } catch (error) {
+        if (error instanceof RangeError) {
+            error.status = 400;
+        }
+        throw error;
+    }
+}
+
 module.exports = {
     createReport,
-    getReports
+    getReports,
+    getProfessionalReports
 };

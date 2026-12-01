@@ -18,13 +18,22 @@ export async function submitSymptomReport(report) {
   return data;
 }
 
-export async function getProfessionalReadout() {
-  const response = await fetch(`${API_URL}/symptoms/readout`);
+export async function getProfessionalReadout(filters = {}) {
+  const params = new URLSearchParams();
+  if (filters.status) {
+    params.set('status', filters.status);
+  }
+  if (filters.severity) {
+    params.set('severity', filters.severity);
+  }
+  params.set('page', String(filters.page ?? 1));
+  params.set('limit', String(filters.limit ?? 5));
 
+  const response = await fetch(`${API_URL}/symptoms/readout?${params.toString()}`);
+  
   if (!response.ok) {
     throw new Error('Unable to retrieve professional readout');
   }
 
-  const data = await response.json();
-  return data.reports;
+  return await response.json();
 }
