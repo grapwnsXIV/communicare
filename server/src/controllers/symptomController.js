@@ -36,7 +36,25 @@ async function getReports(req, res) {
     }
 }
 
+// Retrieve reports for progessional review.
+// Dev/demo endopoint; clinician authorization is not implemented.
+async function getProfessionalReadout(req, res) {
+    try {
+        const reports = await symptomService.getReports();
+
+        return res.status(200).json({
+            reports
+        });
+    } catch (error) {
+        console.error('Error retrieving professional readout:', error);
+        return res.status(500).json({
+            error: 'Unable to retrieve professional readout'
+        });
+    }
+}
+
 module.exports = {
     createReport,
-    getReports
+    getReports,
+    getProfessionalReadout
 };

@@ -17,3 +17,14 @@ export async function submitSymptomReport(report) {
 
   return data;
 }
+
+export async function getProfessionalReadout() {
+  const response = await fetch(`${API_URL}/symptoms/readout`);
+
+  if (!response.ok) {
+    throw new Error('Unable to retrieve professional readout');
+  }
+
+  const data = await response.json();
+  return data.reports;
+}
