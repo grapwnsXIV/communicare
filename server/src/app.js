@@ -29,6 +29,14 @@ app.get("/api/health", (req, res) => {
 // Register symtom API endpoints.
 app.use("/api/symptoms", symptomRoutes);
 
+const symptomController = require('./controllers/symptomController');
+
+// Internal service-to-service report retrieval.
+app.get(
+    '/internal/reports/:id',
+    symptomController.getInternalReport
+);
+
 // Unknown API routes.
 app.use((req, res) =>  {
     res.status(404).json({ error: "Route not found"});

@@ -41,6 +41,16 @@ async function getReports() {
     return await symptomStore.getAll();
 }
 
+async function getReportById(id) {
+    const reportId = Number(id);
+    if (!Number.isSafeInteger(reportId) || reportId < 1) {
+        const error = new Error('Invalid report ID');
+        error.status = 400;
+        throw error;
+    }
+    return await symptomStore.getById(reportId);
+}
+
 const validStatuses = ['pending', 'reviewed', 'resolved'];
 
 async function getProfessionalReports(query = {}) {
@@ -91,5 +101,6 @@ async function getProfessionalReports(query = {}) {
 module.exports = {
     createReport,
     getReports,
-    getProfessionalReports
+    getProfessionalReports,
+    getReportById
 };

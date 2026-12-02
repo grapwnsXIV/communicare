@@ -5,6 +5,7 @@ const app = express();
 
 const PORT = 3000;
 const SYMPTOM_SERVICE = "http://localhost:4000";
+const AI_SERVICE = process.env.AI_SERVICE_URL || "http://127.0.0.1:4100";
 
 app.use(cors({
     origin: [
@@ -64,6 +65,36 @@ app.use("/api/symptoms", proxyToSymptomService);
 
 // Forward backend health checks
 app.get("/api/health", proxyToSymptomService);
+
+// Forward fictional structured symptom summaries to the AI agent.
+app.post("/api/ai/summarize", async (req, res) => {
+    try {
+        const response = await fetch(
+            `${AI_SERVICE}/api/ai/summarize`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(req.body ?? {}),
+                signal: AbortSignal.timeout(15000)
+            }
+        );
+
+        const data = await response.text();
+
+        return res
+            .status(response.status)
+            .type("json")
+            .send(data);
+    } catch (error) {
+        console.error("AI Agent unavailable:", error.message);
+
+        return res.status(502).json({
+            error: "AI Agent Service unavailable"
+        });
+    }
+});
 
 //Unknown gateway routes
 app.use((req, res) => {
