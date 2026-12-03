@@ -37,3 +37,25 @@ export async function getProfessionalReadout(filters = {}) {
 
   return await response.json();
 }
+
+export async function generateAISummary(report) {
+  const response = await fetch(`${API_URL}/ai/summarize`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      bodyPart: report.bodyPart,
+      symptomType: report.symptomType,
+      severity: report.severity
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Unable to generate AI summary');
+  }
+
+  return data.summary;
+}

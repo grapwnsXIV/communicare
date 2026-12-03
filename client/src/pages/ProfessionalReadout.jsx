@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { getProfessionalReadout } from '../services/api';
+import { getProfessionalReadout, generateAISummary } from '../services/api';
 
 function ProfessionalReadout() {
   const [reports, setReports] = useState([]);
@@ -11,6 +11,10 @@ function ProfessionalReadout() {
   const [pagination, setPagination] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [aiSummaries, setAiSummaries] = useState({});
+  const [aiLoading, setAiLoading] = useState({});
+  const [aiErrors, setAiErrors] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -63,6 +67,39 @@ function ProfessionalReadout() {
   function handleSeverityChange(event) {
     setSeverity(event.target.value);
     setPage(1);
+  }
+
+  async function handleGenerateSummary(report) {
+    const reportId = report.id;
+
+    setAiLoading(prev => ({
+      ...prev,
+      [reportId]:true
+    }));
+
+    setAiErrors(prev => ({
+      ...prev,
+      [reportId]: ''
+    }));
+
+    try {
+      const summary = await generateAISummary(report);
+
+      setAiSummaries(prev => ({
+        ...prev,
+        [reportId]: summary
+      }));
+    } catch (err) {
+      setAiErrors(prev => ({
+        ...prev,
+        [reportId]: err instanceof Error ? err.message : 'Unable to generate AI summary'
+      }));
+    } finally {
+      setAiLoading(prev => ({
+        ...prev,
+        [reportId]: false
+      }));
+    }
   }
 
   return (
@@ -120,6 +157,32 @@ function ProfessionalReadout() {
                   Submitted:{' '}
                   {new Date(report.createdAt).toLocaleString()}
                 </p>
+
+                <div className="readout-ai-summary">
+                  <button
+                    type="button"
+                    disabled={Boolean(aiLoading[report.id])}
+                    onClick={() => handleGenerateSummary(report)}
+                    >
+                      {aiLoading[report.id] ? 'Generating Summary...' : 'Generate AI Summary'}
+                    </button>
+
+                    {aiErrors[report.id] && (
+                      <p role="alert">
+                        {aiErrors[report.id]}
+                      </p>
+                    )}
+
+                    {aiSummaries[report.id] && (
+                      <div className="ai-summary-result">
+                        <h3>AI-Assisted Summary</h3>
+                        <p>{aiSummaries[report.id]}</p>
+                        <small>
+                          AI-generated summary for informational purposes. Not a medical diagnosis.
+                        </small>
+                      </div>
+                    )}
+                </div>
               </article>
             ))
           )}
