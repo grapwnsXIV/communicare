@@ -9,7 +9,7 @@ import SeveritySelector from './components/SeveritySelector';
 import ReviewReport from './pages/ReviewReport';
 import ReportSuccess from './pages/ReportSuccess';
 import ProfessionalReadout from './pages/ProfessionalReadout';
-import ClinicianLogin from './pages/ClinicianLogin';
+import Login from './pages/Login';
 
 import { submitSymptomReport } from './services/api';
 
@@ -24,6 +24,9 @@ function App() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [savedReport, setSavedReport] = useState(null);
+
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   function goHome() {
     if (isSubmitting) return;
@@ -89,17 +92,28 @@ function App() {
     }
   }
 
+  // Sets authentication to true for next page movement
+  function handleLoginSuccess() {
+    setIsAuthenticated(true);
+    setCurrentPage('readout');
+  }
+
+  // Cancels login attempt, returns to home
+  function handleLoginCancel() {
+    setCurrentPage('home');
+  }
+
   return (
     <>
       <Navigation onHome={goHome} 
-        onClinicianPortal={() => setCurrentPage('clinician-login')}
+        onClinicianPortal={() => setCurrentPage('login')}
       />
 
       <main className="app-content">
         {currentPage === 'home' && (
         <Home
           onStart={startReport}
-          onOpenReadout={() => setCurrentPage('readout')}
+          onOpenReadout={() => setCurrentPage(isAuthenticated ? 'readout' : 'login')}
         />
         )}
 
@@ -109,6 +123,13 @@ function App() {
           />
         )}
         {currentPage === 'readout' && <ProfessionalReadout />}
+
+        {currentPage === 'login' && (
+          <Login
+            onLoginSuccess={handleLoginSuccess}
+            onCancel={handleLoginCancel}
+          />
+        )}
 
         {currentPage === 'where' && (
           <BodyPartSelector
