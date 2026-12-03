@@ -1,8 +1,29 @@
 Communicare
+Communicare is a patient symptom-reporting application developed for TCSS 460. Patients can submit symptom reports, while the professional readout provides a view of saved reports with filtering and pagination.
+The application also integrates a Groq-powered AI Agent that generates non-diagnostic symptom summaries.
+
+ARCHITECTURE
+Component | Port | Responsibility
+React Frontend | 5173 | Paient reporting workflow and professional readout
+API Gateway | 3000 | Routes API requests to backend services
+Symptom Report Service | 4000 | Validates, saves, and retrieves reports
+AI Agent Service | 4100 | Generates symptom summaries using Groq
+MariaDB | 3306 | Stores persistent symptom reports
+
+Patient Submissions:
+React -> API Gateway -> Symptom Service -> MariaDB
+
+AI Summarization:
+API Gateway -> AI Agent Service -> Groq
+
+Report retrieval for AI tool calling:
+AI Agent Service -> Internal Symptom Servive Endpoint -> MariaDB
+
 Before running, install:
 - Node.js
 - npm
 - MariaDB
+- Git
 
 Verify Node.js and npm are installed
 - node -v
@@ -14,33 +35,35 @@ Clone repository:
 git clone https://github.com/grapwnsXIV/communicare.git
 cd communicare
 
-Install Frontend
-cd client
+Install root dependencies:
 npm install
-cd ..
 
-Install Backend
-cd server
-npm install
-cd ..
+Install dependencies for all four components:
+npm run install-all
 
-Start backend
- cd server
- npm run dev
-The express backend should run at http://localhost:4000
+This installs dependecies for:
+api-gateway/
+server/
+ai-agent-service/
+client/
 
-verify running: curl http://localhost:4000/api/health
+Start Communicare
+Make sure MariaDB is running before starting the application.
+From Communicare project root, run:
+npm start
+This starts all four services:
 
-Start frontend
- cd communicare/client
- npm run dev
-Vite starts at http://localhost:5173
-if occupied it may be 5147
+-React Frontend: http://localhost:5173
 
-API Endpoints
-GET - /api/health - Check backend status
-GET - /api/symptoms - Retrieve symptom reports
-POST - /api/symptoms - Submit a new symptom report
+-API Gateway: http://localhost:3000
+
+-Symptom Report Service: http://localhost:4000
+
+-AI Agent Service: http://127.0.0.1:4100
+
+The frontend communicates with backend services through the API Gateway.
+To stop all  services, press Ctrl+C in the terminal running npm start.
+
 
 Testing
 Backend Health Check: curl -i http://localhost:4000/api/health
@@ -166,6 +189,7 @@ DB_PORT=3306
 DB_USER=communicare_app
 DB_PASSWORD=YOUR_LOCAL_DATABASE_PASSWORD
 DB_NAME=communicare
+INTERNAL_SERVICE_KEY=YOUR_GENERATED_SERVICE_KEY
 
 open .env and configure the placeholder password with password created in 'Create Database Application Account' step.
 WARNING: NEVER COMMIT .env or actual database passwords to GitHub. The repo includes the example file to document the expected environment variables.
@@ -184,6 +208,83 @@ curl -i -X POST http://localhost:4000/api/symptoms \
   -d '{"bodyPart":"head","symptomType":"aching","severity":"mild"}'
 
 Should return HTTP 201 Created, including report ID and creation timestamp.
+
+
+AI Agent Environment Variables
+Create the AI Agent environment file:
+cp ai-agent-service/.env.example ai-agent-service/.env
+
+Configure ai-agent-service/.env with:
+
+GROQ_API_KEY=YOUR_GROQ_API_KEY
+PORT=4100
+INTERNAL_SERVICE_KEY=YOUR_GENERATED_SERVICE_KEY
+SYMPTOM_SERVICE_URL=http://127.0.0.1:4000
+
+The INTERNAL_SERVICE_KEY must be the same in both server/.env and ai-agent-service/.env.
+
+To generate a service key, run:
+
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+
+Groq API keys can be obtained at:
+https://console.groq.com/keys
+
+Never commit actual API keys or environment files to GitHub.
+
+
+Additional API Testing
+API Gateway Health Check:
+
+curl -i http://localhost:3000/gateway/health
+
+Expected result: HTTP 200 OK.
+
+Professional Readout:
+
+curl -i "http://localhost:3000/api/symptoms/readout?page=1&limit=5"
+
+Expected result: HTTP 200 OK with saved reports and pagination information.
+
+Test Invalid Pagination:
+
+curl -i "http://localhost:3000/api/symptoms/readout?page=0"
+
+Expected result: HTTP 400 Bad Request.
+
+AI Agent Health Check:
+
+curl -i http://127.0.0.1:4100/health
+
+Expected result: HTTP 200 OK.
+
+Groq AI Summary:
+
+curl -i -X POST http://localhost:3000/api/ai/summarize 
+-H "Content-Type: application/json" 
+-d '{"bodyPart":"shoulder","symptomType":"aching","severity":"mild"}'
+
+Expected result: HTTP 200 OK with a non-diagnostic symptom summary.
+
+Invalid AI Input:
+
+curl -i -X POST http://localhost:3000/api/ai/summarize 
+-H "Content-Type: application/json" 
+-d '{"bodyPart":"shoulder","symptomType":"aching","severity":"invalid"}'
+
+Expected result: HTTP 400 Bad Request.
+
+AI Tool Calling Test:
+
+curl -i -X POST http://127.0.0.1:4100/api/ai/summarize-report 
+-H "Content-Type: application/json" 
+-d '{"reportId":12}'
+
+Expected result: HTTP 200 OK with a retrieved fictional report and an AI-generated summary.
+
+Note: Report #12 must exist in the local database for this example to succeed.
+
+
 
 
 Troubleshooting
@@ -215,24 +316,37 @@ Feedback received:
 "AI-suggested diagnoses carry real risk, so frame the AI as summarizing symptoms for the clinician and give it a defined tool (for example, saving a structured symptom record or looking up a symptom reference)."
 
 Changes implemented:
-Went for the AI summzrizing symptoms idea.
+Changes implemented: We decided to use AI-generated symptom summaries instead of medical diagnoses. We also implemented the get_symptom_report tool, allowing the AI Agent to retrieve structured fictional symptom reports from the backend.
 
-AI Integration (Planned)
-Communicare plans to incorporate AI-generated symptom summaries to assist with presenting symptom information.
-It will operate through the backend rather than calling the AI provider directly from React.
-1. Patient submits symptom report.
-2. Express validates and saves the report to MariaDB.
-3. Authorized backend operation retrieves the symptom information.
-4. Backend sends approved test data to configured AI provider.
-5. AI service generates summary.
-6. Backend returns summary to interface.
-AI provider: Groq (from class)
-API key storage: Backend environment variables. Must not be exposed in frontend source code or GitHub commit.
-Planned tool calling: AI agent may use authorized backend tools to retrieve reports and report information. Must be restricted.
-Proposed tool: get_symptom_report
-Retrieve structured symptom report from backend using report ID. The tool would return report's body part, symptom type, severity, status, and submission timestamp after validating permissions.
-AI service will use information to generates summary for clinicians.
-Current implementation status: AI summarization and tool calling remain planned features.
-Patient symptom-reporting workflow, Express API, and MariaDB have been implemented and tested.
-Database layer supports individual report retrieval, report status updates, filtering, pagination, and report counting.
-AI summary service and tool-calling functionality are planned for Phase 3.
+AI Integration
+Communicare now incorporates Groq-powered AI-generated symptom summaries to assist with presenting symptom information for professional review.
+The AI integration operates through the backend rather than directly calling Groq from React.
+AI Provider: Groq
+Model: openai/gpt-oss-120b
+API Key Storage: Backend environment variables.
+Defined Tool: get_symptom_report
+The AI Agent uses get_symptom_report to retrieve an existing fictional symptom report using its report ID.
+
+AI Tool Calling Process:
+
+1. The AI Agent receives a request containing a report ID.
+
+2. Groq requests the get_symptom_report tool.
+
+3. Node.js validates the requested report ID.
+
+4. The AI Agent contacts the internal Symptom Service endpoint.
+
+5. The Symptom Service verifies the internal service key.
+
+6. MariaDB retrieves the saved report.
+
+7. Node.js returns the report information to Groq.
+
+8. Groq generates a non-diagnostic summary.
+
+9. The AI Agent returns the summary in its API response.
+
+The retrieved report contains the body part, symptom type, severity, report status, and creation timestamp.
+This functionality was implemented and successfully tested during Phase III.
+The saved-report AI endpoint is currently restricted to direct local development use and is not exposed through the API Gateway because clinician authorization has not yet been implemented.
