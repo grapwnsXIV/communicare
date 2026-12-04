@@ -1,3 +1,5 @@
+const bcrypt = require('bcryptjs');
+
 const store = require('../data/authenticationStore');
 
 // Attempt login
@@ -23,12 +25,7 @@ async function login(body) {
     return false;
   }
 
-
-  if (String(generateHash(password)) === String(user.password_hash)) {
-      return true;
-  } else {
-      return false;
-  }
+  return bcrypt.compare(String(password), user.password_hash)
 }
 
 // Creates the clinician only if the username is not taken.
@@ -54,26 +51,14 @@ async function createClinician(body) {
     return false;
   }
 
-  const passwordHash = generateHash(password);
+  const passwordHash = await generateHash(String(password));
   return store.create(username, passwordHash);
 }
 
-/**
- * TODO, TEMP HASH FUNCTION TO BE REPLACED, NOT SECURE
- * 
- * Hash function taken from: 
- * https://stackoverflow.com/questions/7616461/generate-a-hash-from-string-in-javascript
- * @param {String} string 
- * @returns 
- */
-function generateHash(string) {
-  let hash = 0;
-  for (const char of string) {
-      hash = (hash << 5) - hash + char.charCodeAt(0);
-      hash |= 0; // Constrain to 32bit integer
-  }
-  return hash;
-};
+function generateHash(password) {
+  const saltRounds = 10;
+  return bcrypt.hash(password, saltRounds);
+}
 
 module.exports = {
     login,
