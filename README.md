@@ -155,6 +155,10 @@ The SQL file creates the following:
 
 -Automatic creation timestamps
 
+-clinicians authentication table
+
+-clinician username/password pairings with creation timestamps
+
 The schema uses IF NOT EXISTS to avoid recreating an existing database or table.
 
 Create Database Application Account

@@ -1,5 +1,5 @@
 -- Communicare database schema
--- Creates database and symptom reports table
+-- Creates database, authentication table, and symptom reports table
 
 CREATE DATABASE IF NOT EXISTS communicare;
 
@@ -13,4 +13,11 @@ CREATE TABLE IF NOT EXISTS symptom_reports (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status ENUM('pending', 'reviewed', 'resolved')
         NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS clinicians (
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(64)  NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
