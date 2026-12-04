@@ -37,3 +37,41 @@ export async function getProfessionalReadout(filters = {}) {
 
   return await response.json();
 }
+
+export async function loginClinician(username, password) {
+
+  const response = await fetch(`${API_URL}/auth/login`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({username, password})
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Login failed');
+  }
+
+  return data;
+}
+
+export async function createClinician(username, password) {
+
+  const response = await fetch(`${API_URL}/auth/create_clinician`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({username, password})
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Clinician creation failed');
+  }
+
+  return data;
+}

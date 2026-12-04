@@ -5,6 +5,7 @@ const app = express();
 
 const PORT = 3000;
 const SYMPTOM_SERVICE = "http://localhost:4000";
+const AUTHENT_SERVICE = "http://localhost:4000";
 const AI_SERVICE = process.env.AI_SERVICE_URL || "http://127.0.0.1:4100";
 
 app.use(cors({
@@ -14,6 +15,7 @@ app.use(cors({
     ]
 }));
 
+app.use((req, res, next) => { console.log(req.method, req.originalUrl); next(); });
 app.use(express.json({ limit: "10kb" }));
 
 // check that gateway itself is running
@@ -60,11 +62,51 @@ async function proxyToSymptomService(req, res) {
     }
 }
 
+
+// forward requests to the symptom report service
+async function proxyToAuthentService(req, res) {
+    try {
+        const targetUrl = `${AUTHENT_SERVICE}${req.originalUrl}`;
+        const options = {
+            method: req.method,
+            signal: AbortSignal.timeout(5000)
+        };
+
+        if (req.method !== "GET" && req.method  !== "HEAD") {
+            options.headers = {
+                "Content-Type": "application/json"
+            };
+            options.body = JSON.stringify(req.body ?? {});
+        }
+
+        const response = await fetch(targetUrl, options);
+        const data = await response.text();
+
+        res.status(response.status);
+
+        res.set(
+            "Content-Type",
+            response.headers.get("content-type") || "application/json"
+        );
+
+        return res.send(data);
+    } catch (error) {
+        console.error("Authentication service unavailable:", error.message);
+
+        return res.status(502).json({
+            error: "Authentication report service unavailable"
+        });
+    }
+}
+
 // Forward symptom reporting request
 app.use("/api/symptoms", proxyToSymptomService);
 
 // Forward backend health checks
 app.get("/api/health", proxyToSymptomService);
+
+// Forward backend health checks
+app.use("/api/auth", proxyToAuthentService);
 
 // Forward fictional structured symptom summaries to the AI agent.
 app.post("/api/ai/summarize", async (req, res) => {

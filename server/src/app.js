@@ -3,6 +3,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const symptomRoutes = require("./routes/symptomRoutes");
+const authenticationRoutes = require("./routes/authenticationRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -28,6 +29,9 @@ app.get("/api/health", (req, res) => {
 
 // Register symtom API endpoints.
 app.use("/api/symptoms", symptomRoutes);
+
+// Register authentication API endpoints
+app.use("/api/auth", authenticationRoutes);
 
 const symptomController = require('./controllers/symptomController');
 
