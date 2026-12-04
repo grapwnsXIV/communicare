@@ -47,7 +47,7 @@ function Login({ onLoginSuccess, onCancel }) {
 
   return (
     <form className="login-form" onSubmit={handleSubmit}>
-      <h2>{isLogin ? 'Clinician Login' : 'Create Clinician'}</h2>
+      <h2>{isLogin ? 'Clinician Login' : 'Create a New Clinician Account'}</h2>
 
       <input
         type="text"
@@ -75,11 +75,11 @@ function Login({ onLoginSuccess, onCancel }) {
         {isBusy ? 'Please wait...' : isLogin ? 'Log in' : 'Create clinician'}
       </button>
 
-      <button type="button" onClick={toggleMode} disabled={isBusy}>
+      <button className="secondary-button" onClick={toggleMode} disabled={isBusy}>
         {isLogin ? 'Create a clinician account' : 'Login'}
       </button>
 
-      <button type="button" onClick={onCancel} disabled={isBusy}>
+      <button className="secondary-button" onClick={onCancel} disabled={isBusy}>
         Cancel
       </button>
     </form>
