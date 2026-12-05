@@ -1,6 +1,6 @@
 
-import { useState } from 'react';
-
+import { useEffect, useState } from 'react';
+import AccessibilityControls from './components/AccessibilityControls';
 import Navigation from './components/Navigation';
 import Home from './pages/Home';
 import BodyPartSelector from './components/BodyPartSelector';
@@ -24,6 +24,25 @@ function App() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+
+    const [textSize, setTextSize] = useState(() => {
+    const savedTextSize = localStorage.getItem('communicare-text-size');
+    const validSizes = ['normal', 'large', 'larger'];
+
+    return validSizes.includes(savedTextSize) ? savedTextSize : 'normal';
+  });
+
+  const [highContrast, setHighContrast] = useState(
+    () => localStorage.getItem('communicare-high-contrast') === 'true'
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.textSize = textSize;
+    document.documentElement.dataset.contrast = highContrast ? 'high' : 'normal';
+
+    localStorage.setItem('communicare-text-size', textSize);
+    localStorage.setItem('communicare-high-contrast', String(highContrast));
+  }, [textSize, highContrast]);
 
   function goHome() {
     if (isSubmitting) return;
@@ -90,12 +109,23 @@ function App() {
   }
 
   return (
-    <>
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>      
+      
       <Navigation onHome={goHome} 
         onClinicianPortal={() => setCurrentPage('clinician-login')}
       />
 
-      <main className="app-content">
+     <AccessibilityControls
+        textSize={textSize}
+        onTextSizeChange={setTextSize}
+        highContrast={highContrast}
+        onHighContrastChange={setHighContrast}
+      />
+
+      <main id="main-content" className="app-content">
         {currentPage === 'home' && (
         <Home
           onStart={startReport}
@@ -157,7 +187,7 @@ function App() {
           <ReportSuccess onHome={goHome} />
         )}
       </main>
-    </>
+    </div>
   );
 }
 

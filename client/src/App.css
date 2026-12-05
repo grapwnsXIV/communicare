@@ -280,4 +280,118 @@ select:focus-visible {
   cursor: not-allowed;
 }
 
+.app-shell {
+  min-height: 100vh;
+  color: var(--text);
+  background-color: var(--page-bg);
+}
+
+.accessibility-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 20px;
+  padding: 10px 14px;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.accessibility-controls legend {
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+.accessibility-controls select {
+  padding: 8px;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.contrast-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell .navbar {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.app-shell .nav-link,
+.app-shell .navbar-brand {
+  color: var(--on-primary);
+}
+
+.app-shell .nav-link:hover,
+.app-shell .primary-button:hover,
+.app-shell form button[type="submit"]:hover {
+  background-color: var(--primary-hover);
+}
+
+.app-shell .primary-button,
+.app-shell form button[type="submit"] {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.app-shell .secondary-button {
+  color: var(--primary);
+  background-color: var(--surface);
+  border-color: var(--primary);
+}
+
+.app-shell form,
+.app-shell .selection-button,
+.app-shell .review-card {
+  color: var(--text);
+  background-color: var(--surface);
+  border-color: var(--border);
+}
+
+.app-shell .selection-button.selected {
+  color: var(--on-primary);
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.app-shell .home p,
+.app-shell .selection-screen p,
+.app-shell .review-screen p,
+.app-shell .success-screen p {
+  color: var(--muted-text);
+}
+
+.app-shell .submit-error {
+  color: var(--error);
+}
+
+.app-shell button:focus-visible,
+.app-shell select:focus-visible,
+.app-shell input:focus-visible,
+.app-shell a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: -10000px;
+  z-index: 10;
+  padding: 10px;
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.skip-link:focus {
+  left: 8px;
+}
+
 

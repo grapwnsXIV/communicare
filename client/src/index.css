@@ -3,6 +3,18 @@
   color: #243247;
   background-color: #f4f7fb;
   font-synthesis: none;
+  --page-bg: #f4f7fb;
+  --surface: #ffffff;
+  --text: #243247;
+  --muted-text: #475569;
+  --border: #64748b;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --on-primary: #ffffff;
+  --focus: #1d4ed8;
+  --error: #b91c1c;
+
+  font-size: 100%;
 }
 
 * {
@@ -17,4 +29,31 @@ body {
 button,
 select {
   font: inherit;
+}
+
+:root[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+:root[data-text-size="larger"] {
+  font-size: 125%;
+}
+
+:root[data-contrast="high"] {
+  color-scheme: dark;
+  --page-bg: #000000;
+  --surface: #000000;
+  --text: #ffffff;
+  --muted-text: #ffffff;
+  --border: #ffffff;
+  --primary: #ffff00;
+  --primary-hover: #ffe600;
+  --on-primary: #000000;
+  --focus: #00ffff;
+  --error: #ff8080;
+}
+
+body {
+  color: var(--text);
+  background-color: var(--page-bg);
 }
