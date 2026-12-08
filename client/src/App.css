@@ -434,6 +434,8 @@ select:focus-visible {
   font-size: 12px;
   line-height: 1.5;
 
+}
+
 .app-shell {
   min-height: 100vh;
   color: var(--text);
