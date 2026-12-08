@@ -280,6 +280,7 @@ select:focus-visible {
   cursor: not-allowed;
 }
 
+
 .report-summary {
   width: 100%;
   max-width: 420px;
@@ -432,4 +433,212 @@ select:focus-visible {
   color: #aaaaaa;
   font-size: 12px;
   line-height: 1.5;
+
+.app-shell {
+  min-height: 100vh;
+  color: var(--text);
+  background-color: var(--page-bg);
+}
+
+.accessibility-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 20px;
+  padding: 10px 14px;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.accessibility-controls legend {
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+.accessibility-controls select {
+  padding: 8px;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.contrast-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell .navbar {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.app-shell .nav-link,
+.app-shell .navbar-brand {
+  color: var(--on-primary);
+}
+
+.app-shell .nav-link:hover,
+.app-shell .primary-button:hover,
+.app-shell form button[type="submit"]:hover {
+  background-color: var(--primary-hover);
+}
+
+.app-shell .primary-button,
+.app-shell form button[type="submit"] {
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.app-shell .secondary-button {
+  color: var(--primary);
+  background-color: var(--surface);
+  border-color: var(--primary);
+}
+
+.app-shell form,
+.app-shell .selection-button,
+.app-shell .review-card {
+  color: var(--text);
+  background-color: var(--surface);
+  border-color: var(--border);
+}
+
+.app-shell .selection-button.selected {
+  color: var(--on-primary);
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.app-shell .home p,
+.app-shell .selection-screen p,
+.app-shell .review-screen p,
+.app-shell .success-screen p {
+  color: var(--muted-text);
+}
+
+.app-shell .submit-error {
+  color: var(--error);
+}
+
+.app-shell button:focus-visible,
+.app-shell select:focus-visible,
+.app-shell input:focus-visible,
+.app-shell a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: -10000px;
+  z-index: 10;
+  padding: 10px;
+  color: var(--on-primary);
+  background-color: var(--primary);
+}
+
+.skip-link:focus {
+  left: 8px;
+}
+
+.body-map {
+  position: relative;
+  width: min(100%, 380px);
+  aspect-ratio: 595.5 / 842.25;
+  margin: 24px auto 8px;
+}
+
+.body-map img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.body-hotspot {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(15, 118, 110, 0.65);
+  border-radius: 50%;
+  background: rgba(13, 148, 136, 0.18);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.body-hotspot:hover,
+.body-hotspot:focus-visible,
+.body-hotspot.selected {
+  border-color: #0f766e;
+  background: rgba(13, 148, 136, 0.55);
+}
+
+.body-hotspot:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+/* Give larger areas larger click/touch targets. */
+.hotspot-shoulders,
+.hotspot-chest {
+  width: 60px;
+  height: 20px;
+  border-radius: 40%;
+}
+
+.hotspot-stomach,
+.hotspot-hips {
+  width: 50px;
+  height: 40px;
+  border-radius: 40%;
+}
+
+.hotspot-left-arm,
+.hotspot-right-arm {
+  width: 20px;
+  height: 82px;
+}
+
+.hotspot-left-leg,
+.hotspot-right-leg {
+  width: 30px;
+  height: 70px;
+}
+
+.body-part-feedback {
+  min-height: 1.5em;
+  text-align: center;
+  font-weight: bold;
+}
+
+.additional-body-options {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+
 }

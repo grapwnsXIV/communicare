@@ -1,6 +1,6 @@
 
-import { useState } from 'react';
-
+import { useEffect, useState } from 'react';
+import AccessibilityControls from './components/AccessibilityControls';
 import Navigation from './components/Navigation';
 import Home from './pages/Home';
 import BodyPartSelector from './components/BodyPartSelector';
@@ -9,7 +9,10 @@ import SeveritySelector from './components/SeveritySelector';
 import ReviewReport from './pages/ReviewReport';
 import ReportSuccess from './pages/ReportSuccess';
 import ProfessionalReadout from './pages/ProfessionalReadout';
+
 import Login from './pages/Login';
+import ClinicianLogin from './pages/ClinicianLogin';
+
 
 import { submitSymptomReport } from './services/api';
 
@@ -27,6 +30,25 @@ function App() {
   const [savedReport, setSavedReport] = useState(null);
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+    const [textSize, setTextSize] = useState(() => {
+    const savedTextSize = localStorage.getItem('communicare-text-size');
+    const validSizes = ['normal', 'large', 'larger'];
+
+    return validSizes.includes(savedTextSize) ? savedTextSize : 'normal';
+  });
+
+  const [highContrast, setHighContrast] = useState(
+    () => localStorage.getItem('communicare-high-contrast') === 'true'
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.textSize = textSize;
+    document.documentElement.dataset.contrast = highContrast ? 'high' : 'normal';
+
+    localStorage.setItem('communicare-text-size', textSize);
+    localStorage.setItem('communicare-high-contrast', String(highContrast));
+  }, [textSize, highContrast]);
 
   function goHome() {
     if (isSubmitting) return;
@@ -108,10 +130,23 @@ function App() {
   }
 
   return (
-    <>
-      <Navigation onHome={goHome} />
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>      
+      
+      <Navigation onHome={goHome} 
+        onClinicianPortal={() => setCurrentPage('clinician-login')}
+      />
 
-      <main className="app-content">
+     <AccessibilityControls
+        textSize={textSize}
+        onTextSizeChange={setTextSize}
+        highContrast={highContrast}
+        onHighContrastChange={setHighContrast}
+      />
+
+      <main id="main-content" className="app-content">
         {currentPage === 'home' && (
         <Home
           onStart={startReport}
@@ -119,6 +154,11 @@ function App() {
         />
         )}
 
+        {currentPage === 'clinician-login' && (
+          <ClinicianLogin
+            onPreviewReports={() => setCurrentPage('readout')}
+          />
+        )}
         {currentPage === 'readout' && <ProfessionalReadout />}
 
         {currentPage === 'login' && (
@@ -178,7 +218,7 @@ function App() {
              />
         )}
       </main>
-    </>
+    </div>
   );
 }
 
