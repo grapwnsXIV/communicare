@@ -1,0 +1,331 @@
+openapi: 3.0.3
+
+info:
+  title: Communicare Symptom Service
+  version: 1.0.0
+  description: >
+    MariaDB-backed symptom reporting service for fictional demonstration
+    records. Supports report CRUD, professional review, and prototype clinician
+    authentication. Public report routes do not currently enforce clinician
+    authorization.
+
+servers:
+  - url: http://localhost:4000
+
+security:
+  - InternalServiceKey: []
+
+paths:
+  /api/health:
+    get:
+      summary: Check Symptom Service health
+      responses:
+        '200':
+          description: Service is running
+      operationId: get_api_health
+
+  /api/symptoms:
+    get:
+      summary: Retrieve all symptom reports
+      responses:
+        '200':
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+        '500':
+          description: Database error
+      operationId: get_api_symptoms
+
+    post:
+      summary: Create a symptom report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  report:
+                    $ref: '#/components/schemas/Report'
+        '400':
+          description: Invalid symptom details
+        '500':
+          description: Database error
+      operationId: post_api_symptoms
+
+  /api/symptoms/readout:
+    get:
+      summary: Retrieve paginated professional readout
+      description: >
+        Fictional-data preview; clinician authorization is not enforced.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ pending, reviewed, resolved ]
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [ mild, moderate, severe ]
+        - name: bodyPart
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 5
+      responses:
+        '200':
+          description: Paginated reports
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reports:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Report'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          description: Invalid filters or pagination
+        '500':
+          description: Database error
+      operationId: get_api_symptoms_readout
+
+  /api/symptoms/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+
+    get:
+      summary: Retrieve a symptom report by ID
+      responses:
+        '200':
+          description: Report found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  report:
+                    $ref: '#/components/schemas/Report'
+        '400':
+          description: Invalid ID
+        '404':
+          description: Report not found
+        '500':
+          description: Database error
+      operationId: get_api_symptoms_by_id
+
+    patch:
+      summary: Update a report's review status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ status ]
+              properties:
+                status:
+                  type: string
+                  enum: [ pending, reviewed, resolved ]
+      responses:
+        '200':
+          description: Report updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  report:
+                    $ref: '#/components/schemas/Report'
+        '400':
+          description: Invalid ID or status
+        '404':
+          description: Report not found
+        '500':
+          description: Database error
+      operationId: patch_api_symptoms_by_id
+
+    delete:
+      summary: Delete a symptom report
+      responses:
+        '200':
+          description: Report deleted
+        '400':
+          description: Invalid ID
+        '404':
+          description: Report not found
+        '500':
+          description: Database error
+      operationId: delete_api_symptoms_by_id
+
+  /api/auth/login:
+    post:
+      summary: Verify clinician credentials
+      description: >
+        Checks username and password using bcrypt. Does not issue a session or
+        access token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Login successful
+        '400':
+          description: Invalid credentials format
+        '401':
+          description: Incorrect username or password
+        '500':
+          description: Authentication service error
+      operationId: post_api_auth_login
+
+  /api/auth/create_clinician:
+    post:
+      summary: Create a demo clinician account
+      description: >
+        Development-only prototype route. Currently does not require
+        administrator authorization and must not be exposed publicly.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '201':
+          description: Clinician account created
+        '400':
+          description: Invalid details or duplicate username
+        '500':
+          description: Authentication service error
+      operationId: post_api_auth_create_clinician
+
+  /internal/reports/{id}:
+    get:
+      summary: Retrieve report for internal AI tool
+      security:
+        - InternalServiceKey: []
+      parameters:
+        - $ref: '#/components/parameters/ReportId'
+      responses:
+        '200':
+          description: Report found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  report:
+                    $ref: '#/components/schemas/Report'
+        '400':
+          description: Invalid ID
+        '401':
+          description: Missing or incorrect service key
+        '404':
+          description: Report not found
+        '500':
+          description: Database error
+      operationId: get_internal_reports_by_id
+
+components:
+  securitySchemes:
+    InternalServiceKey:
+      type: apiKey
+      in: header
+      name: X-Service-Key
+
+  parameters:
+    ReportId:
+      name: id
+      in: path
+      required: true
+      description: Positive integer report identifier
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    ReportInput:
+      type: object
+      required: [ bodyPart, symptomType, severity ]
+      properties:
+        bodyPart:
+          type: string
+          example: shoulder
+        symptomType:
+          type: string
+          example: aching
+        severity:
+          type: string
+          enum: [ mild, moderate, severe ]
+
+    Report:
+      allOf:
+        - $ref: '#/components/schemas/ReportInput'
+        - type: object
+          required: [ id, status, createdAt ]
+          properties:
+            id:
+              type: integer
+              example: 12
+            status:
+              type: string
+              enum: [ pending, reviewed, resolved ]
+            createdAt:
+              type: string
+              format: date-time
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    Credentials:
+      type: object
+      required: [ username, password ]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password

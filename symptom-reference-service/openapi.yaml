@@ -1,0 +1,89 @@
+openapi: 3.0.3
+
+info:
+  title: Communicare Symptom Reference Service
+  version: 1.0.0
+  description: >
+    Provides standardized symptom terminology through the National Library of
+    Medicine HPO API. Reference results are not diagnoses.
+
+servers:
+  - url: http://127.0.0.1:4300
+
+security:
+  - ServiceApiKey: []
+
+paths:
+  /health:
+    get:
+      summary: Check service health
+      responses:
+        '200':
+          description: Service is running
+      operationId: get_health
+
+  /api/references/search:
+    get:
+      summary: Search symptom terminology
+      description: Requires an internal API key.
+      security:
+        - ServiceApiKey: []
+      parameters:
+        - name: term
+          in: query
+          required: true
+          description: Symptom term to search for
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          example: headache
+      responses:
+        '200':
+          description: Terminology search completed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - searchTerm
+                  - total
+                  - results
+                  - source
+                properties:
+                  searchTerm:
+                    type: string
+                  total:
+                    type: integer
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - name
+                      properties:
+                        id:
+                          type: string
+                          example: HP:0002315
+                        name:
+                          type: string
+                          example: Headache
+                  source:
+                    type: string
+        '400':
+          description: Invalid search term
+        '401':
+          description: Missing or invalid API key
+        '502':
+          description: Invalid or unavailable upstream response
+        '503':
+          description: Reference lookup temporarily unavailable
+      operationId: get_api_references_search
+
+components:
+  securitySchemes:
+    ServiceApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key

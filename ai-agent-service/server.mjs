@@ -2,8 +2,25 @@ import 'dotenv/config';
 import express from 'express';
 import Groq from 'groq-sdk';
 import { z } from 'zod';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yaml';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const app = express();
+
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const openApiDocument = YAML.parse(
+    fs.readFileSync(
+        path.join(__dirname, 'openapi.yaml'),
+        'utf8'
+    )
+);
+
 
 const PORT = Number(process.env.PORT || 4100);
 const MODEL = 'openai/gpt-oss-120b';
@@ -48,6 +65,16 @@ const SavedReportResponseSchema = SummaryResponseSchema.extend({
 
 
 app.use(express.json({ limit: '10kb' }));
+
+
+// Interactive API documentation.
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
+// Machine-readable OpenAPI specification.
+app.get('/openapi.json', (req, res) => {
+    res.json(openApiDocument);
+});
+
 
 //check that the AI agent service is running
 app.get('/health', (req, res) => {

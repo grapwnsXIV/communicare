@@ -1,12 +1,23 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+const swaggerUi = require("swagger-ui-express");
+const YAML = require("yaml");
+const path = require("node:path");
+const fs = require("node:fs");
 
 const symptomRoutes = require("./routes/symptomRoutes");
 const authenticationRoutes = require("./routes/authenticationRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+
+const openApiDocument = YAML.parse(
+    fs.readFileSync(
+        path.join(__dirname, "../openapi.yaml"),
+        "utf8"
+    )
+);
 
 // Allow React frontend to communicate with Express
 app.use(cors({
@@ -18,6 +29,14 @@ app.use(cors({
 
 // Parse JSON request bodies
 app.use(express.json({ limit: "10kb" }));
+
+// Interactive API documentation.
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
+// Machine-readable OpenAPI specification.
+app.get("/openapi.json", (req, res) => {
+    res.json(openApiDocument);
+});
 
 // Route to check the server is running.
 app.get("/api/health", (req, res) => {

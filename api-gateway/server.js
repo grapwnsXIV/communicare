@@ -2,8 +2,19 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yaml');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const app = express();
+
+const openApiDocument = YAML.parse(
+    fs.readFileSync(
+        path.join(__dirname, 'openapi.yaml'),
+        'utf8'
+    )
+);
 
 const PORT = 3000;
 const SYMPTOM_SERVICE = "http://localhost:4000";
@@ -22,6 +33,14 @@ app.use(cors({
 
 app.use((req, res, next) => { console.log(req.method, req.originalUrl); next(); });
 app.use(express.json({ limit: "10kb" }));
+
+// Interactive API documentation.
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
+// Machine-readable OpenAPI specification.
+app.get('/openapi.json', (req, res) => {
+    res.json(openApiDocument);
+});
 
 // check that gateway itself is running
 app.get("/gateway/health", (req, res) => {

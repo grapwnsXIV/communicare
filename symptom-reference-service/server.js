@@ -1,6 +1,21 @@
 require('dotenv').config();
 
+
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yaml');
+const fs = require('node:fs');
+const path = require('node:path');
+
+
 const express = require('express');
+
+
+const openApiPath = path.join(__dirname, 'openapi.yaml');
+
+const openApiDocument = YAML.parse(
+    fs.readFileSync(openApiPath, 'utf8')
+);
+
 const app = express();
 
 const PORT = process.env.PORT || 4300;
@@ -26,6 +41,16 @@ function requireServiceKey(req, res, next) {
 
     next();
 }
+
+
+// Interactive API documentation.
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
+// Raw OpenAPI specification.
+app.get('/openapi.json', (req, res) => {
+    res.json(openApiDocument);
+});
+
 
 app.get('/health', (req, res) => {
   res.json({
