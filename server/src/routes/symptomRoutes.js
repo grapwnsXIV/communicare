@@ -14,4 +14,15 @@ router.get("/readout", symptomController.getProfessionalReadout);
 router.get("/", symptomController.getReports);
 
 
+ // Retrieve one symptom report by ID.
+router.get("/:id", symptomController.getReport);
+
+// Update an existing report's status.
+router.patch("/:id", symptomController.updateReport);
+
+// Delete a symptom report.
+router.delete("/:id", symptomController.deleteReport);
+
+
+
 module.exports = router;

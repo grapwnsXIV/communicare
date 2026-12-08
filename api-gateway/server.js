@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 
@@ -7,6 +9,9 @@ const PORT = 3000;
 const SYMPTOM_SERVICE = "http://localhost:4000";
 const AUTHENT_SERVICE = "http://localhost:4000";
 const AI_SERVICE = process.env.AI_SERVICE_URL || "http://127.0.0.1:4100";
+
+const REFERENCE_SERVICE = process.env.REFERENCE_SERVICE_URL || "http://127.0.0.1:4300";
+const SERVICE_API_KEY = process.env.SERVICE_API_KEY;
 
 app.use(cors({
     origin: [
@@ -138,12 +143,58 @@ app.post("/api/ai/summarize", async (req, res) => {
     }
 });
 
+// Forward terminology searches to Symptom Reference Service
+app.get("/api/references/search", async (req, res) => {
+    if (!SERVICE_API_KEY) {
+        return res.status(503).json({
+            error: "Reference service is not configured"
+        });
+    }
+
+    try {
+        const targetUrl = new URL(
+            "/api/references/search",
+            REFERENCE_SERVICE
+        );
+
+        if (typeof req.query.term === "string") {
+            targetUrl.searchParams.set("term", req.query.term);
+        }
+
+        const response = await fetch(targetUrl, {
+            method: "GET",
+            headers: {
+                "x-api-key": SERVICE_API_KEY
+            },
+            signal: AbortSignal.timeout(7000)
+        });
+
+        const data = await response.text();
+
+        return res
+            .status(response.status)
+            .type("json")
+            .send(data);
+    } catch (error) {
+        console.error(
+            "Reference service unavailable:",
+            error.message
+        );
+
+        return res.status(502).json({
+            error: "Symptom Reference Service unavailable"
+        });
+    }
+});
+
 //Unknown gateway routes
 app.use((req, res) => {
     res.status(404).json({
         error: "Gateway route not found"
     });
 });
+
+
 
 app.listen(PORT, () => {
     console.log(`Communicare API Gateway running on port ${PORT}`);
