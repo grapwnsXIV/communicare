@@ -381,3 +381,55 @@ select:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* Professional Readout - AI Summary */
+.readout-ai-summary {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #3a3a3a;
+}
+
+.readout-ai-summary button {
+  background-color: #3b756d;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.readout-ai-summary button:hover:not(:disabled) {
+  background-color: #4c9187;
+}
+
+.readout-ai-summary button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ai-summary-result {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: #242827;
+  border: 1px solid #3b756d;
+  border-radius: 10px;
+}
+
+.ai-summary-result h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.ai-summary-result p {
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.ai-summary-result small {
+  color: #aaaaaa;
+  font-size: 12px;
+  line-height: 1.5;
+}

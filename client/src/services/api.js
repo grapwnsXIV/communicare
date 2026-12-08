@@ -20,17 +20,22 @@ export async function submitSymptomReport(report) {
 
 export async function getProfessionalReadout(filters = {}) {
   const params = new URLSearchParams();
+
   if (filters.status) {
     params.set('status', filters.status);
   }
+
   if (filters.severity) {
     params.set('severity', filters.severity);
   }
+
   params.set('page', String(filters.page ?? 1));
   params.set('limit', String(filters.limit ?? 5));
 
-  const response = await fetch(`${API_URL}/symptoms/readout?${params.toString()}`);
-  
+  const response = await fetch(
+    `${API_URL}/symptoms/readout?${params.toString()}`
+  );
+
   if (!response.ok) {
     throw new Error('Unable to retrieve professional readout');
   }
@@ -39,13 +44,12 @@ export async function getProfessionalReadout(filters = {}) {
 }
 
 export async function loginClinician(username, password) {
-
   const response = await fetch(`${API_URL}/auth/login`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({username, password})
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ username, password })
   });
 
   const data = await response.json();
@@ -58,13 +62,12 @@ export async function loginClinician(username, password) {
 }
 
 export async function createClinician(username, password) {
-
   const response = await fetch(`${API_URL}/auth/create_clinician`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({username, password})
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ username, password })
   });
 
   const data = await response.json();
@@ -74,4 +77,26 @@ export async function createClinician(username, password) {
   }
 
   return data;
+}
+
+export async function generateAISummary(report) {
+  const response = await fetch(`${API_URL}/ai/summarize`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      bodyPart: report.bodyPart,
+      symptomType: report.symptomType,
+      severity: report.severity
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Unable to generate AI summary');
+  }
+
+  return data.summary;
 }
