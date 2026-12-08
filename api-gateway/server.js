@@ -16,8 +16,8 @@ const openApiDocument = YAML.parse(
     )
 );
 
-const PORT = 3000;
-const SYMPTOM_SERVICE = "http://localhost:4000";
+const PORT = Number(process.env.PORT || 3000);
+const SYMPTOM_SERVICE = process.env.SYMPTOM_SERVICE_URL || "http://127.0.0.1:4000";
 const AUTHENT_SERVICE = "http://localhost:4000";
 const AI_SERVICE = process.env.AI_SERVICE_URL || "http://127.0.0.1:4100";
 
@@ -126,8 +126,61 @@ async function proxyToAuthentService(req, res) {
 // Forward symptom reporting request
 app.use("/api/symptoms", proxyToSymptomService);
 
-// Forward backend health checks
-app.get("/api/health", proxyToSymptomService);
+
+app.get("/api/health", async (req, res) => {
+    const services = {
+        symptoms: `${SYMPTOM_SERVICE}/api/health`,
+        aiAgent: `${AI_SERVICE}/health`,
+        references: `${REFERENCE_SERVICE}/health`
+    };
+
+    const results = await Promise.all(
+        Object.entries(services).map(async ([name, url]) => {
+            try {
+                const response = await fetch(url, {
+                    signal: AbortSignal.timeout(3000)
+                });
+
+                return [
+                    name,
+                    {
+                        status: response.ok ? 'ok' : 'unhealthy',
+                        httpStatus: response.status
+                    }
+                ];
+            } catch (error) {
+                return [
+                    name,
+                    {
+                        status: 'unavailable',
+                        error: error.name === 'TimeoutError'
+                            ? 'Health check timed out'
+                            : 'Service unreachable'
+                    }
+                ];
+            }
+        })
+    );
+
+    const serviceStatuses = Object.fromEntries(results);
+    const values = Object.values(serviceStatuses);
+
+    const allHealthy = values.every(
+        service => service.status === 'ok'
+    );
+
+    const unreachable = values.some(
+        service => service.status === 'unavailable'
+    );
+
+    return res.status(
+        allHealthy ? 200 : unreachable ? 502 : 503
+    ).json({
+        status: allHealthy ? 'ok' : 'degraded',
+        services: serviceStatuses
+    });
+});
+
 
 // Forward backend health checks
 app.use("/api/auth", proxyToAuthentService);

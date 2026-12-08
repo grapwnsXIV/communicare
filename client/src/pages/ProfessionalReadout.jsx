@@ -1,6 +1,11 @@
 
 import { useEffect, useState } from 'react';
-import { getProfessionalReadout, generateAISummary } from '../services/api';
+import {
+  getProfessionalReadout,
+  generateAISummary,
+  updateSymptomStatus,
+  deleteSymptomReport
+} from '../services/api';
 
 function ProfessionalReadout() {
   const [reports, setReports] = useState([]);
@@ -15,6 +20,16 @@ function ProfessionalReadout() {
   const [aiSummaries, setAiSummaries] = useState({});
   const [aiLoading, setAiLoading] = useState({});
   const [aiErrors, setAiErrors] = useState({});
+
+
+  const [selectedStatuses, setSelectedStatuses] = useState({});
+  const [updatingReports, setUpdatingReports] = useState({});
+  const [updateErrors, setUpdateErrors] = useState({});
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const [deletingReports, setDeletingReports] = useState({});
+  const [deleteErrors, setDeleteErrors] = useState({});
+
 
   useEffect(() => {
     let active = true;
@@ -57,7 +72,7 @@ function ProfessionalReadout() {
     return () => {
       active = false;
     };
-  }, [status, severity, page]);
+  }, [status, severity, page, refreshKey]);
 
   function handleStatusChange(event) {
     setStatus(event.target.value);
@@ -101,6 +116,98 @@ function ProfessionalReadout() {
       }));
     }
   }
+
+  async function handleUpdateStatus(report) {
+    const reportId = report.id;
+    const newStatus = selectedStatuses[reportId] ?? report.status;
+
+    if (newStatus === report.status) {
+      return;
+    }
+
+    setUpdatingReports(prev => ({
+      ...prev,
+      [reportId]: true
+    }));
+
+    setUpdateErrors(prev => ({
+      ...prev,
+      [reportId]: ''
+    }));
+
+    try {
+      await updateSymptomStatus(reportId, newStatus);
+      setRefreshKey(prev => prev + 1);
+    } catch (err) {
+      setUpdateErrors(prev => ({
+        ...prev,
+        [reportId]:
+          err instanceof Error ? err.message : 'Unable to update report status'
+      }));
+    } finally {
+      setUpdatingReports(prev => ({
+        ...prev,
+        [reportId]: false
+      }));
+    }
+  }
+
+
+async function handleDeleteReport(report) {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete Report #${report.id}? This cannot be undone.`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  const reportId = report.id;
+
+  setDeletingReports(prev => ({
+    ...prev,
+    [reportId]: true
+  }));
+
+  setDeleteErrors(prev => ({
+    ...prev,
+    [reportId]: ''
+  }));
+
+  try {
+    await deleteSymptomReport(reportId);
+
+    setReports(prev =>
+      prev.filter(item => item.id !== reportId)
+    );
+
+    setAiSummaries(prev => {
+      const next = { ...prev };
+      delete next[reportId];
+      return next;
+    });
+
+    if (page > 1 && reports.length === 1) {
+      setPage(prev => prev - 1);
+    } else {
+      setRefreshKey(prev => prev + 1);
+    }
+  } catch (err) {
+    setDeleteErrors(prev => ({
+      ...prev,
+      [reportId]:
+        err instanceof Error
+          ? err.message
+          : 'Unable to delete report'
+    }));
+  } finally {
+    setDeletingReports(prev => ({
+      ...prev,
+      [reportId]: false
+    }));
+  }
+}
+
 
   return (
     <section className="professional-readout">
@@ -153,6 +260,51 @@ function ProfessionalReadout() {
                 <p>Symptom: {report.symptomType}</p>
                 <p>Severity: {report.severity}</p>
                 <p>Status: {report.status}</p>
+                <div className="readout-status-controls">
+                  <label htmlFor={`report-status-${report.id}`}>
+                    Change Status
+                  </label>
+
+                  <select
+                    id={`report-status-${report.id}`}
+                    value={selectedStatuses[report.id] ?? report.status}
+                    onChange={(event) =>
+                      setSelectedStatuses(prev => ({
+                        ...prev,
+                        [report.id]: event.target.value
+                      }))
+                    }
+                    disabled={Boolean(updatingReports[report.id])}>
+                      <option value="pending">Pending</option>
+                      <option value="reviewed">Reviewed</option>
+                      <option value="resolved">Resolved</option>
+                    </select>
+
+                    <button
+                      type="button"
+                      disabled={
+                        Boolean(updatingReports[report.id]) || (selectedStatuses[report.id] ?? report.status) === report.status
+                      }
+                      onClick={() => handleUpdateStatus(report)}>
+                        {updatingReports[report.id] ? 'Updating...' : 'Update Status'}
+                      </button>
+
+                      {updateErrors[report.id] && (
+                        <p role="alert">{updateErrors[report.id]}</p>
+                      )}
+                </div>
+
+                <div className="readout-delete-controls">
+                  <button
+                    type="button"
+                    disabled={Boolean(deletingReports[report.id])}
+                    onClick={() => handleDeleteReport(report)}>
+                      {deletingReports[report.id] ? 'Deleting...' : 'Delete Report'}
+                    </button>
+                    {deleteErrors[report.id] && (
+                      <p role="alert">{deleteErrors[report.id]}</p>
+                    )}
+                </div>
                 <p>
                   Submitted:{' '}
                   {new Date(report.createdAt).toLocaleString()}

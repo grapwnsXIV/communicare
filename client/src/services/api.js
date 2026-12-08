@@ -100,3 +100,39 @@ export async function generateAISummary(report) {
 
   return data.summary;
 }
+
+export async function updateSymptomStatus(reportId, status) {
+    const response = await fetch(
+      `${API_URL}/symptoms/${reportId}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status })
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Unable to update report status');
+    }
+    return data.report;
+  }
+
+  export async function deleteSymptomReport(reportId) {
+    const response = await fetch(
+      `${API_URL}/symptoms/${reportId}`,
+      {
+        method: 'DELETE'
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Unable to delete report');
+    }
+
+    return data;
+  }

@@ -7,7 +7,8 @@
         "install-all": "npm install --prefix api-gateway && npm install --prefix server && npm install --prefix ai-agent-service && npm install --prefix symptom-reference-service && npm install --prefix client",
         "start": "concurrently --kill-others-on-fail \"npm start --prefix api-gateway\" \"npm run dev --prefix server\" \"npm start --prefix ai-agent-service\" \"npm start --prefix symptom-reference-service\" \"npm run dev --prefix client\"",
         "dev": "npm start",
-        "lint:api": "redocly lint api-gateway/openapi.yaml server/openapi.yaml ai-agent-service/openapi.yaml symptom-reference-service/openapi.yaml"
+        "lint:api": "redocly lint api-gateway/openapi.yaml server/openapi.yaml ai-agent-service/openapi.yaml symptom-reference-service/openapi.yaml",
+        "test": "node --test tests/*.test.cjs"
     },
     "devDependencies": {
         "@redocly/cli": "^2.87.0",
