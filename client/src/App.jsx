@@ -135,7 +135,9 @@ function App() {
         Skip to main content
       </a>      
       
-      <Navigation onHome={goHome} 
+      <Navigation
+        currentPage={currentPage}
+        onHome={goHome}
         onClinicianPortal={() => setCurrentPage('clinician-login')}
       />
 

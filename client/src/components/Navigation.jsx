@@ -1,31 +1,35 @@
-function Navigation({ onHome, onClinicianPortal }) {
-    return (
-        <nav className="navbar">
-            <div className="navbar-brand">
-                Communicare
-            </div>
+function Navigation({ currentPage, onHome, onClinicianPortal }) {
+  const homeIsActive = currentPage === 'home';
+  const clinicianIsActive =
+    currentPage === 'clinician-login' || currentPage === 'readout';
 
-            <div className="navbar-links">
-                <button
-                type="button"
-                onClick={onHome}
-                className="nav-link"
-                >
-                    Home
-                </button>
-            </div>
+  return (
+    <header className="site-header">
+      <div className="header-inner">
+        <strong>Communicare</strong>
 
-        <div className="navbar-links">
-                <button
-                type="button"
-                onClick={onClinicianPortal}
-                className="nav-link"
-                >
-                    Clinician Login
-                </button>
-            </div>
+        <nav className="main-nav" aria-label="Main navigation">
+          <button
+            type="button"
+            onClick={onHome}
+            className={`nav-link${homeIsActive ? ' active' : ''}`}
+            aria-current={homeIsActive ? 'page' : undefined}
+          >
+            Home
+          </button>
         </nav>
-    );
+
+        <button
+          type="button"
+          onClick={onClinicianPortal}
+          className={`clinician-login${clinicianIsActive ? ' active' : ''}`}
+          aria-current={clinicianIsActive ? 'page' : undefined}
+        >
+          Clinician Login ↗
+        </button>
+      </div>
+    </header>
+  );
 }
 
 export default Navigation;
