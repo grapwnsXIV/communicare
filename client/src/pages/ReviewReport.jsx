@@ -1,16 +1,21 @@
 function ReviewReport({ report, onBack, onSubmit, isSubmitting }) {
     const bodyPartLabels = {
         head: 'Head',
-        chest: 'Chest',
-        abdomen: 'Stomach',
-        arm: 'Arms',
-        leg: 'Legs',
-        back: 'Back',
-        feet: 'Feet',
-        hand: 'Hands',
         neck: 'Neck',
-        shoulders: 'Shoulders',
-        hips: 'Hips',
+        left_shoulder: 'Left Shoulder',
+        right_shoulder: 'Right Shoulder',
+        chest: 'Chest',
+        stomach: 'Stomach',
+        left_arm: 'Left Arm',
+        right_arm: 'Right Arm',       
+        left_hand: 'Left Hand',
+        right_hand: 'Right Hand',   
+        hips: 'Hips',   
+        left_leg: 'Left Leg',
+        right_leg: 'Right Leg',   
+        left_foot: 'Left Foot',
+        right_foot: 'Right Foot', 
+        back: 'Back',  
         all_over: 'All Over'
 
     };
