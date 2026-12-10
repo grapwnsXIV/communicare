@@ -3,34 +3,40 @@ import bodyOutline from '../assets/bodyOutline.svg?url';
 
 const bodyParts = [
     { value: 'head', label: 'Head' },
-    { value: 'chest', label: 'Chest' },
-    { value: 'stomach', label: 'Stomach' },
-    { value: 'arms', label: 'Arms' },
-    { value: 'legs', label: 'Legs' },
-    { value: 'back', label: 'Back' },
-    { value: 'feet', label: 'Feet' },
-    { value: 'hands', label: 'Hands' },
     { value: 'neck', label: 'Neck' },
-    { value: 'shoulders', label: 'Shoulders' },
+    { value: 'left_shoulder', label: 'Left Shoulder' },
+    { value: 'right_shoulder', label: 'Right Shoulder' },
+    { value: 'chest', label: 'Chest' },
+    { value: 'left_arm', label: 'Left Arm' },
+    { value: 'right_arm', label: 'Right Arm' },
+    { value: 'stomach', label: 'Stomach' },
+    { value: 'left_hand', label: 'Left Hand' },
+    { value: 'right_hand', label: 'Right Hand' },
     { value: 'hips', label: 'Hips' },
+    { value: 'left_leg', label: 'Left Leg' },
+    { value: 'right_leg', label: 'Right Leg'},
+    { value: 'left_foot', label: 'Left Foot' },
+    { value: 'right_foot', label: 'Right Foot' },
+    { value: 'back', label: 'Back' },
     { value: 'all_over', label: 'All Over' }
 ];
 
 const hotspots = [
-    { id: 'head', value: 'head', label: 'Head', left: '47%', top: '25%' },
-    { id: 'neck', value: 'neck', label: 'Neck', left: '47%', top: '30%' },
-    { id: 'shoulders', value: 'shoulders', label: 'Shoulders', left: '47%', top: '32%' },
-    { id: 'chest', value: 'chest', label: 'Chest', left: '47%', top: '36%' },
-    { id: 'left-arm', value: 'arms', label: 'Arms', left: '37%', top: '45%' },
-    { id: 'right-arm', value: 'arms', label: 'Arms', left: '56%', top: '45%' },
-    { id: 'stomach', value: 'stomach', label: 'Stomach', left: '47%', top: '46%' },
-    { id: 'left-hand', value: 'hands', label: 'Hands', left: '35%', top: '55%' },
-    { id: 'right-hand', value: 'hands', label: 'Hands', left: '57%', top: '55%' },
-    { id: 'hips', value: 'hips', label: 'Hips', left: '47%', top: '55%' },
-    { id: 'left-leg', value: 'legs', label: 'Legs', left: '40%', top: '65%' },
-    { id: 'right-leg', value: 'legs', label: 'Legs', left: '57%', top: '65%' },
-    { id: 'left-foot', value: 'feet', label: 'Feet', left: '38%', top: '70%' },
-    { id: 'right-foot', value: 'feet', label: 'Feet', left: '57%', top: '70%' }
+    { id: 'head', value: 'head', label: 'Head', left: '46%', top: '23.5%' },
+    { id: 'neck', value: 'neck', label: 'Neck', left: '46%', top: '30.5%' },
+    { id: 'left-shoulder', value: 'left_shoulder', label: 'Left Shoulder', left: '40%', top: '34.5%' },
+    { id: 'right-shoulder', value: 'right_shoulder', label: 'Right Shoulder', left: '54%', top: '34.5%' },
+    { id: 'chest', value: 'chest', label: 'Chest', left: '47%', top: '38%' },
+    { id: 'left-arm', value: 'left_arm', label: 'Arms', left: '37%', top: '45%' },
+    { id: 'right-arm', value: 'right_arm', label: 'Arms', left: '56%', top: '45%' },
+    { id: 'stomach', value: 'stomach', label: 'Stomach', left: '47.2%', top: '48%' },
+    { id: 'left-hand', value: 'left_hand', label: 'Hands', left: '35.3%', top: '55.5%' },
+    { id: 'right-hand', value: 'right_hand', label: 'Hands', left: '57.6%', top: '55.5%' },
+    { id: 'hips', value: 'hips', label: 'Hips', left: '48%', top: '54%' },
+    { id: 'left-leg', value: 'left_leg', label: 'Legs', left: '42.4%', top: '63.4%' },
+    { id: 'right-leg', value: 'right_leg', label: 'Legs', left: '53%', top: '63.4%' },
+    { id: 'left-foot', value: 'left_foot', label: 'Feet', left: '36%', top: '71.5%' },
+    { id: 'right-foot', value: 'right_foot', label: 'Feet', left: '59%', top: '71.7%' }
 ];
 
 function BodyPartSelector({ selected, onSelect, onNext }) {
@@ -38,6 +44,9 @@ function BodyPartSelector({ selected, onSelect, onNext }) {
     const [focusedPart, setFocusedPart] = useState('');
 
     const displayedValue = focusedPart || hoveredPart || selected;
+
+    const allOverActive = hoveredPart === 'all_over' || focusedPart === 'all_over' || selected === 'all_over';
+
     const displayedLabel =
         bodyParts.find((part) => part.value === displayedValue)?.label;
 
@@ -53,8 +62,8 @@ function BodyPartSelector({ selected, onSelect, onNext }) {
         <section className="selection-section">
             <h1>Where?</h1>
 
-            <div className="body-map">
-                <img src={bodyOutline} alt="" aria-hidden="true" />
+            <div className={`body-map${allOverActive ? ' all-over-active' : ''}`}>
+                    <img src={bodyOutline} alt="" aria-hidden="true" />
 
                 {hotspots.map((part) => (
                     <button
