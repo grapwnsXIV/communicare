@@ -135,8 +135,13 @@ function App() {
         Skip to main content
       </a>      
       
-      <Navigation onHome={goHome} 
-        onClinicianPortal={() => setCurrentPage(isAuthenticated ? 'readout' : 'login')}
+
+      <Navigation
+        currentPage={currentPage}
+        onHome={goHome}
+        onClinicianPortal={() =>
+          setCurrentPage(isAuthenticated ? 'readout' : 'login')
+        }
       />
 
      <AccessibilityControls
