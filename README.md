@@ -83,42 +83,62 @@ The AI agent supports two tools:
 The reference service communicates with the external
 Human Phenotype Ontology (HPO) Clinical Tables API.
 
-Saved-report AI tool calling is currently available for
-local development and testing, rather than through the
-public API Gateway.
+
+The saved-report AI workflow is available through the public
+API Gateway at `POST /api/ai/summarize-report`.
+
+Clinicians can generate a summary directly from Professional
+Readout. The React frontend sends the saved report ID to the
+API Gateway, which forwards the request to the AI Agent Service.
+
+The AI Agent Service uses two tools to retrieve report information
+and related HPO terminology. It returns a validated structured
+response containing the summary, report details, terminology
+references, execution mode, and `toolsUsed` trace.
+
+The Professional Readout displays the AI-generated summary and
+provides an expandable section explaining how it was produced.
+
 
 
 #### AI Tool-Calling Sequence Diagram
 
 ```mermaid
 sequenceDiagram
-    participant Caller as Local API Caller
+    actor User as Clinician
+    participant React as React Frontend
+    participant Gateway as API Gateway
     participant Agent as AI Agent Service
     participant Groq as Groq LLM
     participant Symptoms as Symptom Service
     participant DB as MariaDB
     participant Reference as Reference Service
-    participant HPO as HPO API
+    participant HPO as HPO Clinical Tables API
 
-    Caller->>Agent: POST /api/ai/summarize-report
+    User->>React: Generate AI Summary
+    React->>Gateway: POST /api/ai/summarize-report
+    Gateway->>Agent: Forward report ID
+
     Agent->>Groq: Request summary with tools
 
     Groq-->>Agent: Call get_symptom_report
-    Agent->>Symptoms: GET /internal/reports/:id
-    Symptoms->>DB: Retrieve fictional report
+    Agent->>Symptoms: Retrieve saved report
+    Symptoms->>DB: Query report
     DB-->>Symptoms: Report data
     Symptoms-->>Agent: Return report
     Agent->>Groq: Return report tool result
 
     Groq-->>Agent: Call search_symptom_terms
     Agent->>Reference: Search symptom terminology
-    Reference->>HPO: Search HPO terms
-    HPO-->>Reference: Matching terminology
+    Reference->>HPO: Query HPO terminology
+    HPO-->>Reference: Matching terms
     Reference-->>Agent: Return reference results
-    Agent->>Groq: Return reference tool result
+    Agent->>Groq: Return terminology tool result
 
-    Groq-->>Agent: Generate non-diagnostic summary
-    Agent-->>Caller: Summary and references
+    Groq-->>Agent: Generate descriptive summary
+    Agent-->>Gateway: Validated JSON and toolsUsed
+    Gateway-->>React: Structured AI response
+    React-->>User: Display summary and tool trace
 ```
 
 
@@ -790,3 +810,86 @@ clinician authorization has not yet been implemented.
 
 Communicare must not be used with real patient information
 in its current prototype state.
+
+
+
+
+## Team
+
+### Sprint 3 — Final Sprint Review
+
+**Team Status:** On track for final submission, pending demonstration recording, submission packaging, and final verification.
+
+**Sprint Goal:** Complete the integration of the React frontend, microservices, MariaDB persistence, and AI Agent Service. Resolve outstanding interface issues, verify application functionality, and prepare the final documentation and demonstration.
+
+#### Service Status
+
+| Component | Status |
+|-----------|--------|
+| API Gateway | Working and documented |
+| Symptom Report Service | Working and documented |
+| AI Agent Service | Working in mock and live modes; documented |
+| Symptom Reference Service | Working and documented |
+| React Frontend | Integrated; final browser checks in progress |
+| MariaDB | Persistent storage operational |
+
+#### Summary of Progress
+
+- Integrated the patient symptom-reporting workflow with persistent database storage.
+- Completed the Professional Readout with report viewing, filtering, status updates, and deletion.
+- Integrated the clinician login prototype.
+- Merged navigation, accessibility, and interactive body-map improvements.
+- Integrated saved-report AI summaries through the API Gateway using two tool calls.
+- Verified the Groq AI workflow in live mode.
+- Passed all 12 automated integration tests in mock mode.
+- Validated all four OpenAPI specifications.
+
+#### Challenges and Solutions
+
+**Git Merge Conflicts**
+
+Resolved overlapping React and CSS changes while preserving contributions from multiple branches.
+
+**Microservice Availability**
+
+Diagnosed connection-refused errors and verified service health through the API Gateway.
+
+**AI Execution Modes**
+
+Used mock mode for repeatable automated testing and live mode to verify actual Groq tool calling.
+
+**Frontend Integration**
+
+Connected the saved-report AI endpoint to Professional Readout and improved the readability of structured results.
+
+#### Remaining Work
+
+- Complete final interactive body-map verification.
+- Verify project setup using the README instructions.
+- Finish the presentation slides and demonstration recording.
+- Package and submit the project ZIP.
+
+#### Sprint Retrospective
+
+The microservices architecture made it possible to develop and test individual components independently. However, integrating parallel frontend changes required careful coordination and additional merge-resolution work.
+
+Automated testing and mock AI responses helped identify configuration problems without repeatedly consuming live AI requests.
+
+In future development, the team would establish shared frontend interfaces earlier, integrate feature branches more frequently, and expand automated UI coverage before the final sprint.
+
+---
+
+### AI Assistance
+
+ChatGPT was used to support debugging, code review, documentation, and test development. AI assistance helped identify potential issues and suggest implementation approaches.
+
+
+---
+
+### Known Limitations and Future Work
+
+- **Authentication:** Clinician authentication requires production-grade session management and backend authorization.
+- **Educational Use:** The application uses fictional symptom reports and is not intended for clinical use.
+- **AI Limitations:** AI summaries are descriptive and must not be treated as diagnoses or medical advice.
+- **Testing:** Automated frontend interaction tests and more comprehensive deployment testing would improve reliability.
+- **Security:** A production deployment would require stronger security, operational monitoring, and privacy protections.
