@@ -254,6 +254,89 @@ paths:
           description: AI Agent unavailable or failed
       operationId: post_api_ai_summarize
 
+
+  /api/ai/summarize-report:
+    post:
+      summary: Generate an AI-assisted summary of a saved symptom report
+      description: >
+        Retrieves a saved fictional symptom report through the Symptom
+        Service and searches standardized terminology through the
+        Symptom Reference Service. Returns a structured summary with
+        a two-tool execution trace. Supports live Groq and mock mode.
+        This feature does not provide medical diagnoses.
+      operationId: post_api_ai_summarize_report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reportId]
+              properties:
+                reportId:
+                  type: integer
+                  minimum: 1
+                  example: 42
+      responses:
+        '200':
+          description: Saved report summarized successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - reportId
+                  - summary
+                  - report
+                  - mode
+                  - toolsUsed
+                  - references
+                  - referenceSource
+                properties:
+                  reportId:
+                    type: integer
+                    minimum: 1
+                    example: 42
+                  summary:
+                    type: string
+                    example: >
+                      Report 42 describes tingling affecting the head,
+                      with severe severity. This is a descriptive
+                      summary, not a diagnosis.
+                  report:
+                    $ref: '#/components/schemas/ReportInput'
+                  mode:
+                    type: string
+                    enum: [live, mock]
+                  toolsUsed:
+                    type: array
+                    minItems: 2
+                    maxItems: 2
+                    items:
+                      type: string
+                      enum:
+                        - get_symptom_report
+                        - search_symptom_terms
+                    example:
+                      - get_symptom_report
+                      - search_symptom_terms
+                  references:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reference'
+                  referenceSource:
+                    type: string
+                    example: NLM Human Phenotype Ontology
+        '400':
+          description: Invalid report ID
+        '404':
+          description: Saved report not found
+        '502':
+          description: AI Agent or dependent service unavailable
+        '503':
+          description: AI Agent Service not configured
+
+
   /api/references/search:
     get:
       summary: Search standardized symptom terminology

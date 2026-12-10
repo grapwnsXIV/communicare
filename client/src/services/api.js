@@ -79,16 +79,15 @@ export async function createClinician(username, password) {
   return data;
 }
 
+
 export async function generateAISummary(report) {
-  const response = await fetch(`${API_URL}/ai/summarize`, {
+  const response = await fetch(`${API_URL}/ai/summarize-report`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      bodyPart: report.bodyPart,
-      symptomType: report.symptomType,
-      severity: report.severity
+      reportId: report.id
     })
   });
 
@@ -98,8 +97,9 @@ export async function generateAISummary(report) {
     throw new Error(data.error || 'Unable to generate AI summary');
   }
 
-  return data.summary;
+  return data;
 }
+
 
 export async function updateSymptomStatus(reportId, status) {
     const response = await fetch(

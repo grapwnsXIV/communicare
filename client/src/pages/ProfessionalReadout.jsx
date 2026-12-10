@@ -325,15 +325,59 @@ async function handleDeleteReport(report) {
                       </p>
                     )}
 
-                    {aiSummaries[report.id] && (
-                      <div className="ai-summary-result">
-                        <h3>AI-Assisted Summary</h3>
-                        <p>{aiSummaries[report.id]}</p>
-                        <small>
-                          AI-generated summary for informational purposes. Not a medical diagnosis.
-                        </small>
-                      </div>
-                    )}
+                  
+                  {aiSummaries[report.id] && (
+                    <div className="ai-summary-result">
+                      <h3>AI-Assisted Summary</h3>
+
+                      <p>{aiSummaries[report.id].summary}</p>
+
+                      <p>
+                        <strong>Execution mode:</strong>{' '}
+                        {aiSummaries[report.id].mode}
+                      </p>
+
+                      <details>
+                        <summary>How this summary was produced</summary>
+
+                        <p>Tools used:</p>
+                        <ul>
+                          {aiSummaries[report.id].toolsUsed.map((tool, index) => (
+                            <li key={`${tool}-${index}`}>
+                              {tool === 'get_symptom_report'
+                                ? 'Retrieved the saved symptom report'
+                                : tool === 'search_symptom_terms'
+                                  ? 'Searched external symptom terminology'
+                                  : tool}
+                            </li>
+                          ))}
+                        </ul>
+
+                        <p>
+                          <strong>Terminology source:</strong>{' '}
+                          {aiSummaries[report.id].referenceSource}
+                        </p>
+
+                        {aiSummaries[report.id].references.length > 0 ? (
+                          <ul>
+                            {aiSummaries[report.id].references.map(reference => (
+                              <li key={reference.id}>
+                                {reference.name} ({reference.id})
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>No matching terminology references were returned.</p>
+                        )}
+                      </details>
+
+                      <small>
+                        AI-generated content for informational purposes.
+                        Not a medical diagnosis.
+                      </small>
+                    </div>
+                  )}
+
                 </div>
               </article>
             ))

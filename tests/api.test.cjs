@@ -313,3 +313,63 @@ test('Gateway returns 502 when a downstream service is unavailable', async () =>
     }
 });
 
+
+test('Saved-report AI mock mode returns a two-tool trace', async () => {
+  // Use a report created specifically for this test.
+  const createResponse = await fetch(
+    'http://127.0.0.1:3000/api/symptoms',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        bodyPart: 'wrist',
+        symptomType: 'aching',
+        severity: 'mild'
+      })
+    }
+  );
+
+  assert.equal(createResponse.status, 201);
+
+  const created = await createResponse.json();
+  const reportId = created.report.id;
+
+  try {
+    const response = await fetch(
+      'http://127.0.0.1:3000/api/ai/summarize-report',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ reportId })
+      }
+    );
+
+    assert.equal(response.status, 200);
+
+    const result = await response.json();
+
+    assert.equal(result.reportId, reportId);
+    assert.equal(result.mode, 'mock');
+    assert.equal(typeof result.summary, 'string');
+    assert.ok(result.summary.length > 0);
+
+    assert.deepEqual(result.toolsUsed, [
+      'get_symptom_report',
+      'search_symptom_terms'
+    ]);
+
+    assert.ok(Array.isArray(result.references));
+    assert.equal(typeof result.referenceSource, 'string');
+    assert.equal(result.report.id, reportId);
+  } finally {
+    await fetch(
+      `http://127.0.0.1:3000/api/symptoms/${reportId}`,
+      { method: 'DELETE' }
+    );
+  }
+});
+

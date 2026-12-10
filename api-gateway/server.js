@@ -215,6 +215,53 @@ app.post("/api/ai/summarize", async (req, res) => {
     }
 });
 
+
+ // Forward saved-report AI summaries to the AI Agent Service.
+app.post("/api/ai/summarize-report", async (req, res) => {
+    const reportId = req.body?.reportId;
+
+    if (!Number.isSafeInteger(reportId) || reportId < 1) {
+        return res.status(400).json({
+            error: "A valid report ID is required"
+        });
+    }
+
+    if (!SERVICE_API_KEY) {
+        return res.status(503).json({
+            error: "AI Agent Service is not configured"
+        });
+    }
+
+    try {
+        const response = await fetch(
+            `${AI_SERVICE}/api/ai/summarize-report`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-api-key": SERVICE_API_KEY
+                },
+                body: JSON.stringify({ reportId }),
+                signal: AbortSignal.timeout(60000)
+            }
+        );
+
+        const data = await response.text();
+
+        return res
+            .status(response.status)
+            .type("json")
+            .send(data);
+    } catch (error) {
+        console.error("Saved-report AI unavailable:", error.message);
+
+        return res.status(502).json({
+            error: "AI Agent Service unavailable"
+        });
+    }
+});
+
+
 // Forward terminology searches to Symptom Reference Service
 app.get("/api/references/search", async (req, res) => {
     if (!SERVICE_API_KEY) {
