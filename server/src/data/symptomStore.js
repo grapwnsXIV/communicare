@@ -239,4 +239,12 @@ async function updateStatus(id, status) {
     return await getById(id);
 }
 
-module.exports = { save, getAll, getById, updateStatus, getFilteredReports, countFilteredReports, getPaginatedReports };
+async function deleteById(id) {
+    const result = await pool.query(
+        `DELETE FROM symptom_reports WHERE id = ?`, [id]
+    );
+
+    return Number(result.affectedRows) > 0;
+}
+
+module.exports = { save, getAll, getById, updateStatus, deleteById, getFilteredReports, countFilteredReports, getPaginatedReports };

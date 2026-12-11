@@ -98,9 +98,40 @@ async function getProfessionalReports(query = {}) {
     }
 }
 
+async function updateReportStatus(id, status) {
+    const reportId = Number(id);
+
+    if (!Number.isSafeInteger(reportId) || reportId < 1) {
+        const error = new Error('Invalid report ID');
+        error.status = 400;
+        throw error;
+    }
+
+    if (typeof status !== 'string' || !validStatuses.includes(status)) {
+        const error = new Error('Invalid report status');
+        error.status = 400;
+        throw error;
+    }
+    return await symptomStore.updateStatus(reportId, status);
+}
+
+async function deleteReport(id) {
+    const reportId = Number(id);
+
+    if (!Number.isSafeInteger(reportId) || reportId < 1) {
+        const error = new Error('Invalid report ID');
+        error.status = 400;
+        throw error;
+    }
+
+    return await symptomStore.deleteById(reportId);
+}
+
 module.exports = {
     createReport,
     getReports,
     getProfessionalReports,
-    getReportById
+    getReportById,
+    updateReportStatus,
+    deleteReport
 };

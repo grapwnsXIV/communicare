@@ -1,0 +1,197 @@
+openapi: 3.0.3
+
+info:
+  title: Communicare AI Agent Service
+  version: 1.0.0
+  description: >
+    Generates non-diagnostic summaries of fictional symptom reports. Supports
+    Groq live mode and deterministic mock mode. Saved-report summaries use two
+    internal tools to retrieve database records and standardized symptom
+    terminology.
+
+servers:
+  - url: http://127.0.0.1:4100
+
+security: []
+
+paths:
+  /health:
+    get:
+      summary: Check AI Agent health
+      responses:
+        '200':
+          description: AI Agent is running
+      operationId: get_health
+
+  /api/ai/summarize:
+    post:
+      summary: Summarize submitted symptom details
+      description: >
+        Generates a non-diagnostic summary from supplied symptom details. Does
+        not create or retrieve a saved report.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SymptomInput'
+      responses:
+        '200':
+          description: Summary generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryResponse'
+        '400':
+          description: Invalid symptom details
+        '502':
+          description: AI generation failed
+      operationId: post_api_ai_summarize
+
+  /api/ai/summarize-report:
+    post:
+      summary: Summarize a saved fictional report
+      description: >
+        Retrieves a saved report through the Symptom Service and searches
+        standardized terminology through the Symptom Reference Service. Includes
+        a two-tool execution trace. Intended for local fictional-data
+        demonstrations.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reportId
+              properties:
+                reportId:
+                  type: integer
+                  minimum: 1
+                  example: 12
+      responses:
+        '200':
+          description: Saved report summarized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedReportResponse'
+        '400':
+          description: Invalid report ID
+        '404':
+          description: Report not found
+        '502':
+          description: AI or dependent service failed
+      operationId: post_api_ai_summarize_report
+
+components:
+  schemas:
+    SymptomInput:
+      type: object
+      required:
+        - bodyPart
+        - symptomType
+        - severity
+      properties:
+        bodyPart:
+          type: string
+          example: shoulder
+        symptomType:
+          type: string
+          example: aching
+        severity:
+          type: string
+          enum:
+            - mild
+            - moderate
+            - severe
+
+    SummaryResponse:
+      type: object
+      required:
+        - summary
+        - report
+        - mode
+      properties:
+        summary:
+          type: string
+        report:
+          $ref: '#/components/schemas/SymptomInput'
+        mode:
+          type: string
+          enum:
+            - live
+            - mock
+
+    SavedReport:
+      allOf:
+        - $ref: '#/components/schemas/SymptomInput'
+        - type: object
+          required:
+            - id
+            - status
+            - createdAt
+          properties:
+            id:
+              type: integer
+            status:
+              type: string
+              enum:
+                - pending
+                - reviewed
+                - resolved
+            createdAt:
+              type: string
+              format: date-time
+
+    Reference:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          example: HP:0002315
+        name:
+          type: string
+          example: Headache
+
+    SavedReportResponse:
+      type: object
+      required:
+        - reportId
+        - toolsUsed
+        - summary
+        - report
+        - references
+        - referenceSource
+        - mode
+      properties:
+        reportId:
+          type: integer
+        toolsUsed:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: string
+            enum:
+              - get_symptom_report
+              - search_symptom_terms
+        summary:
+          type: string
+        report:
+          $ref: '#/components/schemas/SavedReport'
+        references:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reference'
+        referenceSource:
+          type: string
+          example: NLM Human Phenotype Ontology
+        mode:
+          type: string
+          enum:
+            - live
+            - mock

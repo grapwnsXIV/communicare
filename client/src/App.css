@@ -480,6 +480,7 @@ select:focus-visible {
   line-height: 1.5;
 }
 
+
 .app-shell {
   min-height: 100vh;
   color: var(--text);
@@ -526,6 +527,17 @@ select:focus-visible {
 
 .app-shell .navbar-brand {
   color: var(--on-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-logo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 8px;
 }
 
 .app-shell .nav-link:hover,
@@ -775,4 +787,34 @@ select:focus-visible {
 
 .app-shell.high-contrast .body-map img {
   filter: invert(1);
+}
+/* AI summary readability */
+.ai-summary-result {
+  background-color: #f0fdfa;
+  color: #173b36;
+  border: 1px solid #99d5c8;
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 16px;
+}
+
+.ai-summary-result h3,
+.ai-summary-result p,
+.ai-summary-result strong,
+.ai-summary-result summary,
+.ai-summary-result li {
+  color: #173b36;
+}
+
+.ai-summary-result details {
+  margin: 14px 0;
+}
+
+.ai-summary-result summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ai-summary-result small {
+  color: #365d57;
 }

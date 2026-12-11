@@ -1,0 +1,458 @@
+openapi: 3.0.3
+
+info:
+  title: Communicare API Gateway
+  version: 1.0.0
+  description: >
+    Public API Gateway for the Communicare fictional symptom reporting
+    application. Routes requests to the Symptom Service, AI Agent Service, and
+    Symptom Reference Service. Clinician authentication is currently a
+    demonstration prototype and does not issue access tokens.
+
+servers:
+  - url: http://localhost:3000
+
+security: []
+
+paths:
+  /gateway/health:
+    get:
+      summary: Check API Gateway health
+      responses:
+        '200':
+          description: Gateway is running
+      operationId: get_gateway_health
+
+  /api/health:
+    get:
+      summary: Check Symptom Service health
+      description: Currently forwards the Symptom Service health response.
+      responses:
+        '200':
+          description: Symptom Service is running
+        '502':
+          description: Symptom Service unavailable
+      operationId: get_api_health
+
+  /api/symptoms:
+    get:
+      operationId: listSymptomReports
+      summary: Retrieve all fictional symptom reports
+      responses:
+        '200':
+          description: List of symptom reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+        '502':
+          description: Symptom Service unavailable
+
+    post:
+      operationId: createSymptomReport
+      summary: Create a symptom report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportEnvelope'
+        '400':
+          description: Invalid symptom details
+        '502':
+          description: Symptom Service unavailable
+
+  /api/symptoms/readout:
+    get:
+      summary: Retrieve paginated clinician readout
+      description: Fictional-data preview; authorization is not enforced.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [ pending, reviewed, resolved ]
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [ mild, moderate, severe ]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 5
+      responses:
+        '200':
+          description: Paginated report results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reports:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Report'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          description: Invalid filters
+        '502':
+          description: Symptom Service unavailable
+      operationId: get_api_symptoms_readout
+
+  /api/symptoms/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ReportId'
+
+    get:
+      summary: Retrieve a report by ID
+      responses:
+        '200':
+          description: Report found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportEnvelope'
+        '400':
+          description: Invalid report ID
+        '404':
+          description: Report not found
+        '502':
+          description: Symptom Service unavailable
+      operationId: get_api_symptoms_by_id
+
+    patch:
+      summary: Update a report's review status
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ status ]
+              properties:
+                status:
+                  type: string
+                  enum: [ pending, reviewed, resolved ]
+      responses:
+        '200':
+          description: Report updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportEnvelope'
+        '400':
+          description: Invalid report ID or status
+        '404':
+          description: Report not found
+        '502':
+          description: Symptom Service unavailable
+      operationId: patch_api_symptoms_by_id
+
+    delete:
+      summary: Delete a symptom report
+      responses:
+        '200':
+          description: Report deleted
+        '400':
+          description: Invalid report ID
+        '404':
+          description: Report not found
+        '502':
+          description: Symptom Service unavailable
+      operationId: delete_api_symptoms_by_id
+
+  /api/auth/login:
+    post:
+      summary: Verify clinician credentials
+      description: Verifies credentials without issuing a session or JWT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Login successful
+        '400':
+          description: Invalid credentials
+        '401':
+          description: Incorrect username or password
+        '502':
+          description: Authentication service unavailable
+      operationId: post_api_auth_login
+
+  /api/auth/create_clinician:
+    post:
+      summary: Create a demonstration clinician account
+      description: >
+        Development-only route. Account creation is not currently restricted to
+        administrators.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '201':
+          description: Clinician account created
+        '400':
+          description: Invalid details or existing username
+        '502':
+          description: Authentication service unavailable
+      operationId: post_api_auth_create_clinician
+
+  /api/ai/summarize:
+    post:
+      summary: Generate a non-diagnostic symptom summary
+      description: Supports live Groq and mock mode.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+      responses:
+        '200':
+          description: AI summary generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  summary:
+                    type: string
+                  report:
+                    $ref: '#/components/schemas/ReportInput'
+                  mode:
+                    type: string
+                    enum: [ live, mock ]
+        '400':
+          description: Invalid symptom details
+        '502':
+          description: AI Agent unavailable or failed
+      operationId: post_api_ai_summarize
+
+
+  /api/ai/summarize-report:
+    post:
+      summary: Generate an AI-assisted summary of a saved symptom report
+      description: >
+        Retrieves a saved fictional symptom report through the Symptom
+        Service and searches standardized terminology through the
+        Symptom Reference Service. Returns a structured summary with
+        a two-tool execution trace. Supports live Groq and mock mode.
+        This feature does not provide medical diagnoses.
+      operationId: post_api_ai_summarize_report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reportId]
+              properties:
+                reportId:
+                  type: integer
+                  minimum: 1
+                  example: 42
+      responses:
+        '200':
+          description: Saved report summarized successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - reportId
+                  - summary
+                  - report
+                  - mode
+                  - toolsUsed
+                  - references
+                  - referenceSource
+                properties:
+                  reportId:
+                    type: integer
+                    minimum: 1
+                    example: 42
+                  summary:
+                    type: string
+                    example: >
+                      Report 42 describes tingling affecting the head,
+                      with severe severity. This is a descriptive
+                      summary, not a diagnosis.
+                  report:
+                    $ref: '#/components/schemas/ReportInput'
+                  mode:
+                    type: string
+                    enum: [live, mock]
+                  toolsUsed:
+                    type: array
+                    minItems: 2
+                    maxItems: 2
+                    items:
+                      type: string
+                      enum:
+                        - get_symptom_report
+                        - search_symptom_terms
+                    example:
+                      - get_symptom_report
+                      - search_symptom_terms
+                  references:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reference'
+                  referenceSource:
+                    type: string
+                    example: NLM Human Phenotype Ontology
+        '400':
+          description: Invalid report ID
+        '404':
+          description: Saved report not found
+        '502':
+          description: AI Agent or dependent service unavailable
+        '503':
+          description: AI Agent Service not configured
+
+
+  /api/references/search:
+    get:
+      summary: Search standardized symptom terminology
+      description: >
+        Gateway forwards the request to the protected Symptom Reference Service.
+        Does not provide diagnoses.
+      parameters:
+        - name: term
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          example: headache
+      responses:
+        '200':
+          description: Terminology lookup completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  searchTerm:
+                    type: string
+                  total:
+                    type: integer
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Reference'
+                  source:
+                    type: string
+        '400':
+          description: Invalid search term
+        '502':
+          description: Reference Service unavailable
+        '503':
+          description: Reference Service configuration unavailable
+      operationId: get_api_references_search
+
+components:
+  parameters:
+    ReportId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+  schemas:
+    ReportInput:
+      type: object
+      required: [ bodyPart, symptomType, severity ]
+      properties:
+        bodyPart:
+          type: string
+          example: shoulder
+        symptomType:
+          type: string
+          example: aching
+        severity:
+          type: string
+          enum: [ mild, moderate, severe ]
+
+    Report:
+      allOf:
+        - $ref: '#/components/schemas/ReportInput'
+        - type: object
+          properties:
+            id:
+              type: integer
+            status:
+              type: string
+              enum: [ pending, reviewed, resolved ]
+            createdAt:
+              type: string
+              format: date-time
+
+    ReportEnvelope:
+      type: object
+      properties:
+        message:
+          type: string
+        report:
+          $ref: '#/components/schemas/Report'
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    Credentials:
+      type: object
+      required: [ username, password ]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+
+    Reference:
+      type: object
+      properties:
+        id:
+          type: string
+          example: HP:0002315
+        name:
+          type: string
+          example: Headache

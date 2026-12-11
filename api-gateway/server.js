@@ -1,12 +1,28 @@
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yaml');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const app = express();
 
-const PORT = 3000;
-const SYMPTOM_SERVICE = "http://localhost:4000";
+const openApiDocument = YAML.parse(
+    fs.readFileSync(
+        path.join(__dirname, 'openapi.yaml'),
+        'utf8'
+    )
+);
+
+const PORT = Number(process.env.PORT || 3000);
+const SYMPTOM_SERVICE = process.env.SYMPTOM_SERVICE_URL || "http://127.0.0.1:4000";
 const AUTHENT_SERVICE = "http://localhost:4000";
 const AI_SERVICE = process.env.AI_SERVICE_URL || "http://127.0.0.1:4100";
+
+const REFERENCE_SERVICE = process.env.REFERENCE_SERVICE_URL || "http://127.0.0.1:4300";
+const SERVICE_API_KEY = process.env.SERVICE_API_KEY;
 
 app.use(cors({
     origin: [
@@ -17,6 +33,14 @@ app.use(cors({
 
 app.use((req, res, next) => { console.log(req.method, req.originalUrl); next(); });
 app.use(express.json({ limit: "10kb" }));
+
+// Interactive API documentation.
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
+
+// Machine-readable OpenAPI specification.
+app.get('/openapi.json', (req, res) => {
+    res.json(openApiDocument);
+});
 
 // check that gateway itself is running
 app.get("/gateway/health", (req, res) => {
@@ -102,8 +126,61 @@ async function proxyToAuthentService(req, res) {
 // Forward symptom reporting request
 app.use("/api/symptoms", proxyToSymptomService);
 
-// Forward backend health checks
-app.get("/api/health", proxyToSymptomService);
+
+app.get("/api/health", async (req, res) => {
+    const services = {
+        symptoms: `${SYMPTOM_SERVICE}/api/health`,
+        aiAgent: `${AI_SERVICE}/health`,
+        references: `${REFERENCE_SERVICE}/health`
+    };
+
+    const results = await Promise.all(
+        Object.entries(services).map(async ([name, url]) => {
+            try {
+                const response = await fetch(url, {
+                    signal: AbortSignal.timeout(3000)
+                });
+
+                return [
+                    name,
+                    {
+                        status: response.ok ? 'ok' : 'unhealthy',
+                        httpStatus: response.status
+                    }
+                ];
+            } catch (error) {
+                return [
+                    name,
+                    {
+                        status: 'unavailable',
+                        error: error.name === 'TimeoutError'
+                            ? 'Health check timed out'
+                            : 'Service unreachable'
+                    }
+                ];
+            }
+        })
+    );
+
+    const serviceStatuses = Object.fromEntries(results);
+    const values = Object.values(serviceStatuses);
+
+    const allHealthy = values.every(
+        service => service.status === 'ok'
+    );
+
+    const unreachable = values.some(
+        service => service.status === 'unavailable'
+    );
+
+    return res.status(
+        allHealthy ? 200 : unreachable ? 502 : 503
+    ).json({
+        status: allHealthy ? 'ok' : 'degraded',
+        services: serviceStatuses
+    });
+});
+
 
 // Forward backend health checks
 app.use("/api/auth", proxyToAuthentService);
@@ -138,12 +215,105 @@ app.post("/api/ai/summarize", async (req, res) => {
     }
 });
 
+
+ // Forward saved-report AI summaries to the AI Agent Service.
+app.post("/api/ai/summarize-report", async (req, res) => {
+    const reportId = req.body?.reportId;
+
+    if (!Number.isSafeInteger(reportId) || reportId < 1) {
+        return res.status(400).json({
+            error: "A valid report ID is required"
+        });
+    }
+
+    if (!SERVICE_API_KEY) {
+        return res.status(503).json({
+            error: "AI Agent Service is not configured"
+        });
+    }
+
+    try {
+        const response = await fetch(
+            `${AI_SERVICE}/api/ai/summarize-report`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-api-key": SERVICE_API_KEY
+                },
+                body: JSON.stringify({ reportId }),
+                signal: AbortSignal.timeout(60000)
+            }
+        );
+
+        const data = await response.text();
+
+        return res
+            .status(response.status)
+            .type("json")
+            .send(data);
+    } catch (error) {
+        console.error("Saved-report AI unavailable:", error.message);
+
+        return res.status(502).json({
+            error: "AI Agent Service unavailable"
+        });
+    }
+});
+
+
+// Forward terminology searches to Symptom Reference Service
+app.get("/api/references/search", async (req, res) => {
+    if (!SERVICE_API_KEY) {
+        return res.status(503).json({
+            error: "Reference service is not configured"
+        });
+    }
+
+    try {
+        const targetUrl = new URL(
+            "/api/references/search",
+            REFERENCE_SERVICE
+        );
+
+        if (typeof req.query.term === "string") {
+            targetUrl.searchParams.set("term", req.query.term);
+        }
+
+        const response = await fetch(targetUrl, {
+            method: "GET",
+            headers: {
+                "x-api-key": SERVICE_API_KEY
+            },
+            signal: AbortSignal.timeout(7000)
+        });
+
+        const data = await response.text();
+
+        return res
+            .status(response.status)
+            .type("json")
+            .send(data);
+    } catch (error) {
+        console.error(
+            "Reference service unavailable:",
+            error.message
+        );
+
+        return res.status(502).json({
+            error: "Symptom Reference Service unavailable"
+        });
+    }
+});
+
 //Unknown gateway routes
 app.use((req, res) => {
     res.status(404).json({
         error: "Gateway route not found"
     });
 });
+
+
 
 app.listen(PORT, () => {
     console.log(`Communicare API Gateway running on port ${PORT}`);

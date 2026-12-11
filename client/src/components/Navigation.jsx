@@ -1,12 +1,30 @@
+
+import logo from '../assets/communicare-logo-cropped.png';
+
 function Navigation({ currentPage, onHome, onClinicianPortal }) {
   const homeIsActive = currentPage === 'home';
+
   const clinicianIsActive =
-    currentPage === 'clinician-login' || currentPage === 'readout';
+    currentPage === 'login' ||
+    currentPage === 'clinician-login' ||
+    currentPage === 'readout';
 
   return (
     <header className="site-header">
       <div className="header-inner">
-        <strong>Communicare</strong>
+        <button
+          type="button"
+          className="brand"
+          onClick={onHome}
+          aria-label="Communicare home"
+        >
+          <img
+            src={logo}
+            alt=""
+            className="navbar-logo"
+          />
+          <span>Communicare</span>
+        </button>
 
         <nav className="main-nav" aria-label="Main navigation">
           <button
