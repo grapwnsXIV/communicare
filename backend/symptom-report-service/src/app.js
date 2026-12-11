@@ -19,6 +19,25 @@ const openApiDocument = YAML.parse(
     )
 );
 
+function requireInternalServiceKey(req, res, next) {
+    const expectedKey = process.env.INTERNAL_SERVICE_KEY;
+    const providedKey = req.get("X-Service-Key");
+
+    if (!expectedKey) {
+        return res.status(503).json({
+            error: "Internal service key is not configured"
+        });
+    }
+
+    if (providedKey !== expectedKey) {
+        return res.status(401).json({
+            error: "Missing or invalid service key"
+        });
+    }
+
+    next();
+}
+
 // Allow React frontend to communicate with Express
 app.use(cors({
   origin: [
@@ -38,16 +57,18 @@ app.get("/openapi.json", (req, res) => {
     res.json(openApiDocument);
 });
 
-// Route to check the server is running.
-app.get("/api/health", (req, res) => {
+// Check the server is running.
+function sendHealthStatus(req, res) {
     res.json({
         status: "ok",
         message: "Communicare backend is running"
     });
-});
+}
+
+app.get("/health", sendHealthStatus);
 
 // Register symtom API endpoints.
-app.use("/api/symptoms", symptomRoutes);
+app.use("/api/symptoms", requireInternalServiceKey, symptomRoutes);
 
 // Register authentication API endpoints
 app.use("/api/auth", authenticationRoutes);

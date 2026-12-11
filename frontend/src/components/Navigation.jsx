@@ -1,7 +1,13 @@
 
 import logo from '../assets/communicare-logo-cropped.png';
 
-function Navigation({ currentPage, onHome, onClinicianPortal }) {
+function Navigation({
+  currentPage,
+  onHome,
+  onClinicianPortal,
+  isAuthenticated,
+  onLogout
+}) {
   const homeIsActive = currentPage === 'home';
 
   const clinicianIsActive =
@@ -37,6 +43,15 @@ function Navigation({ currentPage, onHome, onClinicianPortal }) {
           </button>
         </nav>
 
+      {isAuthenticated ? (
+        <button
+          type="button"
+          onClick={onLogout}
+          className="clinician-login"
+        >
+          Log out
+        </button>
+      ) : (
         <button
           type="button"
           onClick={onClinicianPortal}
@@ -45,6 +60,7 @@ function Navigation({ currentPage, onHome, onClinicianPortal }) {
         >
           Clinician Login ↗
         </button>
+      )}
       </div>
     </header>
   );

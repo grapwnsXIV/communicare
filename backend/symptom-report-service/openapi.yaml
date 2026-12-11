@@ -16,13 +16,14 @@ security:
   - InternalServiceKey: []
 
 paths:
-  /api/health:
+  /health:
     get:
       summary: Check Symptom Service health
+      security: []
       responses:
         '200':
           description: Service is running
-      operationId: get_api_health
+      operationId: get_health
 
   /api/symptoms:
     get:
@@ -36,6 +37,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Report'
+        '401':
+          description: Missing or invalid internal service key
         '500':
           description: Database error
       operationId: get_api_symptoms
@@ -62,6 +65,8 @@ paths:
                     $ref: '#/components/schemas/Report'
         '400':
           description: Invalid symptom details
+        '401':
+          description: Missing or invalid internal service key
         '500':
           description: Database error
       operationId: post_api_symptoms
@@ -115,6 +120,8 @@ paths:
                     $ref: '#/components/schemas/Pagination'
         '400':
           description: Invalid filters or pagination
+        '401':
+          description: Missing or invalid internal service key
         '500':
           description: Database error
       operationId: get_api_symptoms_readout
@@ -137,6 +144,8 @@ paths:
                     $ref: '#/components/schemas/Report'
         '400':
           description: Invalid ID
+        '401':
+          description: Missing or invalid internal service key
         '404':
           description: Report not found
         '500':
@@ -170,6 +179,8 @@ paths:
                     $ref: '#/components/schemas/Report'
         '400':
           description: Invalid ID or status
+        '401':
+          description: Missing or invalid internal service key
         '404':
           description: Report not found
         '500':
@@ -183,6 +194,8 @@ paths:
           description: Report deleted
         '400':
           description: Invalid ID
+        '401':
+          description: Missing or invalid internal service key
         '404':
           description: Report not found
         '500':
@@ -192,6 +205,7 @@ paths:
   /api/auth/login:
     post:
       summary: Verify clinician credentials
+      security: []
       description: >
         Checks username and password using bcrypt. Does not issue a session or
         access token.
@@ -215,6 +229,7 @@ paths:
   /api/auth/create_clinician:
     post:
       summary: Create a demo clinician account
+      security: []
       description: >
         Development-only prototype route. Currently does not require
         administrator authorization and must not be exposed publicly.

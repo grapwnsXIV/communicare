@@ -226,3 +226,33 @@ WHERE NOT EXISTS (
       AND severity = 'severe'
       AND status = 'pending'
 );
+
+
+-- Add a demo clinician if it doesn't already exist.
+-- Demo-only password: DemoOnly123!
+INSERT INTO clinicians (username, password_hash)
+SELECT
+    'seed_clinician',
+    '$2b$10$2w1JxNUQ.4jVvXN0.eK1jO9ibbi8aQUTk.6oxNwWQzjBdqslTD4cC'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM clinicians
+    WHERE username = 'seed_clinician'
+);
+
+-- Find that clinician and assign the seeded headache report.
+SET @seed_clinician_id = (
+    SELECT id
+    FROM clinicians
+    WHERE username = 'seed_clinician'
+    LIMIT 1
+);
+
+UPDATE symptom_reports
+SET clinician_id = @seed_clinician_id
+WHERE body_part = 'head'
+  AND symptom_type = 'headache'
+  AND severity = 'moderate'
+  AND status = 'pending'
+ORDER BY id
+LIMIT 1;

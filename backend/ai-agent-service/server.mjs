@@ -65,7 +65,24 @@ const SavedReportResponseSchema = SummaryResponseSchema.extend({
 
 
 app.use(express.json({ limit: '10kb' }));
+function requireServiceApiKey(req, res, next) {
+    const expectedKey = process.env.SERVICE_API_KEY;
+    const providedKey = req.get('x-api-key');
 
+    if (!expectedKey) {
+        return res.status(503).json({
+            error: 'SERVICE_API_KEY is not configured'
+        });
+    }
+
+    if (providedKey !== expectedKey) {
+        return res.status(401).json({
+            error: 'Unauthorized'
+        });
+    }
+
+    next();
+}
 
 // Interactive API documentation.
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
@@ -85,7 +102,7 @@ app.get('/health', (req, res) => {
 });
 
 //generate a non-diagnostic symptom summary
-app.post('/api/ai/summarize', async (req, res) => {
+app.post('/api/ai/summarize', requireServiceApiKey, async (req, res) => {
     const { bodyPart, symptomType, severity } = req.body ?? {};
 
     const validSeverities = ['mild', 'moderate', 'severe'];
@@ -291,7 +308,7 @@ function createMockSummary(report, references = []) {
 
 
 //summarize a saved fictional report using Groq tool calling.
-app.post('/api/ai/summarize-report', async (req, res) => {
+app.post('/api/ai/summarize-report', requireServiceApiKey, async (req, res) => {
     const reportId = req.body?.reportId;
 
     if (!Number.isSafeInteger(reportId) || reportId < 1) {

@@ -1,4 +1,8 @@
-const API_URL = 'http://localhost:3000/api';
+const GATEWAY_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3000'
+).replace(/\/$/, '');
+
+const API_URL = `${GATEWAY_URL}/api`;
 
 export async function submitSymptomReport(report) {
   const response = await fetch(`${API_URL}/symptoms`, {

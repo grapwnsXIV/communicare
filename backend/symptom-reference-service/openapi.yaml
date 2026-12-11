@@ -8,10 +8,10 @@ info:
     Medicine HPO API. Reference results are not diagnoses.
 
 servers:
-  - url: http://127.0.0.1:4300
+  - url: http://localhost:4300
 
-security:
-  - ServiceApiKey: []
+security: []
+
 
 paths:
   /health:
@@ -25,7 +25,8 @@ paths:
   /api/references/search:
     get:
       summary: Search symptom terminology
-      description: Requires an internal API key.
+      description: >
+        Requires the configured service API key in the x-api-key header.
       security:
         - ServiceApiKey: []
       parameters:
@@ -78,7 +79,7 @@ paths:
         '502':
           description: Invalid or unavailable upstream response
         '503':
-          description: Reference lookup temporarily unavailable
+          description: Service API key is not configured or reference lookup is unavailable
       operationId: get_api_references_search
 
 components:

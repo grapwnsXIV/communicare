@@ -23,6 +23,7 @@ const AI_SERVICE = process.env.AI_SERVICE_URL || "http://127.0.0.1:4100";
 
 const REFERENCE_SERVICE = process.env.REFERENCE_SERVICE_URL || "http://127.0.0.1:4300";
 const SERVICE_API_KEY = process.env.SERVICE_API_KEY;
+const INTERNAL_SERVICE_KEY = process.env.INTERNAL_SERVICE_KEY;
 
 app.use(cors({
     origin: [
@@ -52,17 +53,26 @@ app.get("/gateway/health", (req, res) => {
 
 // forward requests to the symptom report service
 async function proxyToSymptomService(req, res) {
+    if (!INTERNAL_SERVICE_KEY) {
+        return res.status(503).json({
+            error: "Report service key is not configured"
+        });
+    }
+
     try {
         const targetUrl = `${SYMPTOM_SERVICE}${req.originalUrl}`;
+        const headers = {
+            "X-Service-Key": INTERNAL_SERVICE_KEY
+        };
+
         const options = {
             method: req.method,
+            headers,
             signal: AbortSignal.timeout(5000)
         };
 
-        if (req.method !== "GET" && req.method  !== "HEAD") {
-            options.headers = {
-                "Content-Type": "application/json"
-            };
+        if (req.method !== "GET" && req.method !== "HEAD") {
+            headers["Content-Type"] = "application/json";
             options.body = JSON.stringify(req.body ?? {});
         }
 
@@ -70,7 +80,6 @@ async function proxyToSymptomService(req, res) {
         const data = await response.text();
 
         res.status(response.status);
-
         res.set(
             "Content-Type",
             response.headers.get("content-type") || "application/json"
@@ -129,7 +138,7 @@ app.use("/api/symptoms", proxyToSymptomService);
 
 app.get("/api/health", async (req, res) => {
     const services = {
-        symptoms: `${SYMPTOM_SERVICE}/api/health`,
+        symptoms: `${SYMPTOM_SERVICE}/health`,
         aiAgent: `${AI_SERVICE}/health`,
         references: `${REFERENCE_SERVICE}/health`
     };
@@ -169,16 +178,10 @@ app.get("/api/health", async (req, res) => {
         service => service.status === 'ok'
     );
 
-    const unreachable = values.some(
-        service => service.status === 'unavailable'
-    );
-
-    return res.status(
-        allHealthy ? 200 : unreachable ? 502 : 503
-    ).json({
-        status: allHealthy ? 'ok' : 'degraded',
-        services: serviceStatuses
-    });
+    return res.status(allHealthy ? 200 : 503).json({
+    status: allHealthy ? 'ok' : 'degraded',
+    services: serviceStatuses
+});
 });
 
 
@@ -187,13 +190,20 @@ app.use("/api/auth", proxyToAuthentService);
 
 // Forward fictional structured symptom summaries to the AI agent.
 app.post("/api/ai/summarize", async (req, res) => {
+    if (!SERVICE_API_KEY) {
+        return res.status(503).json({
+            error: 'AI Agent Service is not configured'
+        });
+    }
+
     try {
         const response = await fetch(
             `${AI_SERVICE}/api/ai/summarize`,
             {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "x-api-key": SERVICE_API_KEY
                 },
                 body: JSON.stringify(req.body ?? {}),
                 signal: AbortSignal.timeout(15000)

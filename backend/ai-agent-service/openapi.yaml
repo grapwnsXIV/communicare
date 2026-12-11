@@ -10,7 +10,7 @@ info:
     terminology.
 
 servers:
-  - url: http://127.0.0.1:4100
+  - url: http://localhost:4100
 
 security: []
 
@@ -26,6 +26,8 @@ paths:
   /api/ai/summarize:
     post:
       summary: Summarize submitted symptom details
+      security:
+        - ServiceApiKey: []
       description: >
         Generates a non-diagnostic summary from supplied symptom details. Does
         not create or retrieve a saved report.
@@ -44,13 +46,19 @@ paths:
                 $ref: '#/components/schemas/SummaryResponse'
         '400':
           description: Invalid symptom details
+        '401':
+          description: Missing or invalid service API key
         '502':
           description: AI generation failed
+        '503':
+          description: Service API key is not configured
       operationId: post_api_ai_summarize
 
   /api/ai/summarize-report:
     post:
       summary: Summarize a saved fictional report
+      security:
+        - ServiceApiKey: []
       description: >
         Retrieves a saved report through the Symptom Service and searches
         standardized terminology through the Symptom Reference Service. Includes
@@ -78,13 +86,23 @@ paths:
                 $ref: '#/components/schemas/SavedReportResponse'
         '400':
           description: Invalid report ID
+        '401':
+          description: Missing or invalid service API key
         '404':
           description: Report not found
         '502':
           description: AI or dependent service failed
+        '503':
+          description: Service API key is not configured
       operationId: post_api_ai_summarize_report
 
 components:
+  securitySchemes:
+    ServiceApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+
   schemas:
     SymptomInput:
       type: object

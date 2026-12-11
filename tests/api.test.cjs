@@ -252,7 +252,7 @@ test('Gateway returns 502 when a downstream service is unavailable', async () =>
         process.execPath,
         ['server.js'],
         {
-            cwd: 'api-gateway',
+            cwd: 'backend/api-gateway',
             env: {
                 ...process.env,
                 PORT: String(port),
@@ -302,7 +302,7 @@ test('Gateway returns 502 when a downstream service is unavailable', async () =>
             `${testGatewayUrl}/api/health`
         );
 
-        assert.equal(healthResponse.status, 502);
+        assert.equal(healthResponse.status, 503);
 
         const health = await healthResponse.json();
 

@@ -25,13 +25,13 @@ paths:
 
   /api/health:
     get:
-      summary: Check Symptom Service health
-      description: Currently forwards the Symptom Service health response.
+      summary: Check API Gateway and downstream service health
+      description: Checks the Symptom, AI Agent, and Reference services.
       responses:
         '200':
-          description: Symptom Service is running
-        '502':
-          description: Symptom Service unavailable
+          description: All downstream services are healthy
+        '503':
+          description: One or more downstream services are unavailable
       operationId: get_api_health
 
   /api/symptoms:
