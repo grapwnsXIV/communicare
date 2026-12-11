@@ -130,8 +130,8 @@ function App() {
   }
 
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main-content">
+      <div className={`app-shell${highContrast ? " high-contrast" : ""}`}>
+        <a className="skip-link" href="#main-content">
         Skip to main content
       </a>      
       
