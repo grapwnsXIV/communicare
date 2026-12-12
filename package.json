@@ -4,8 +4,7 @@
     "private": true,
     "description": "Communicare patient and symptom reporting application",
     "scripts": {
-        "install-all": "npm install && npm install --prefix backend/api-gateway && npm install --prefix backend/symptom-report-service && npm install --prefix backend/ai-agent-service && npm install --prefix backend/symptom-reference-service && npm install --prefix frontend",
-        "start": "concurrently --kill-others-on-fail \"npm start --prefix backend/api-gateway\" \"npm run dev --prefix backend/symptom-report-service\" \"npm start --prefix backend/ai-agent-service\" \"npm start --prefix backend/symptom-reference-service\" \"npm run dev --prefix frontend\"",
+        "install-all": "npm install && npm install --prefix backend/api-gateway && npm install --prefix backend/symptom-report-service && npm install --prefix backend/ai-agent-service && npm install --prefix backend/symptom-reference-service && npm install --prefix frontend"        "start": "concurrently --kill-others-on-fail \"npm start --prefix backend/api-gateway\" \"npm run dev --prefix backend/symptom-report-service\" \"npm start --prefix backend/ai-agent-service\" \"npm start --prefix backend/symptom-reference-service\" \"npm run dev --prefix frontend\"",
         "dev": "npm start",
         "seed": "mariadb -h 127.0.0.1 -P 3306 -u communicare_app -p communicare < backend/symptom-report-service/database/seed.sql",
         "lint:api": "redocly lint backend/api-gateway/openapi.yaml backend/symptom-report-service/openapi.yaml backend/ai-agent-service/openapi.yaml backend/symptom-reference-service/openapi.yaml",
