@@ -57,6 +57,7 @@ paths:
   /api/ai/summarize-report:
     post:
       summary: Summarize a saved fictional report
+      operationId: post_api_ai_summarize_report
       security:
         - ServiceApiKey: []
       description: >
