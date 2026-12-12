@@ -205,7 +205,6 @@ paths:
   /api/auth/login:
     post:
       summary: Verify clinician credentials
-      security: []
       description: >
         Checks username and password using bcrypt. Does not issue a session or
         access token.
@@ -229,7 +228,6 @@ paths:
   /api/auth/create_clinician:
     post:
       summary: Create a demo clinician account
-      security: []
       description: >
         Development-only prototype route. Currently does not require
         administrator authorization and must not be exposed publicly.
@@ -280,7 +278,7 @@ components:
     InternalServiceKey:
       type: apiKey
       in: header
-      name: X-Service-Key
+      name: x-api-key
 
   parameters:
     ReportId:

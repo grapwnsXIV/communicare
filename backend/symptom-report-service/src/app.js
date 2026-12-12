@@ -21,7 +21,7 @@ const openApiDocument = YAML.parse(
 
 function requireInternalServiceKey(req, res, next) {
     const expectedKey = process.env.INTERNAL_SERVICE_KEY;
-    const providedKey = req.get("X-Service-Key");
+    const providedKey = req.get("x-api-key");
 
     if (!expectedKey) {
         return res.status(503).json({
@@ -71,7 +71,7 @@ app.get("/health", sendHealthStatus);
 app.use("/api/symptoms", requireInternalServiceKey, symptomRoutes);
 
 // Register authentication API endpoints
-app.use("/api/auth", authenticationRoutes);
+app.use("/api/auth", requireInternalServiceKey, authenticationRoutes);
 
 const symptomController = require('./controllers/symptomController');
 

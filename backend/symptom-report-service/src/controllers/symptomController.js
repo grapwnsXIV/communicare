@@ -64,7 +64,7 @@ async function getInternalReport(req, res) {
 
         if (
             !expectedKey ||
-            req.get('X-Service-Key') !== expectedKey
+            req.get('x-api-key') !== expectedKey
         ) {
             return res.status(401).json({
                 error: 'Forbidden'

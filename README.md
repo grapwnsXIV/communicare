@@ -1,5 +1,5 @@
 
-# Communicare
+# 'Communicare' by CommuniCareGivers (Tifanie Ngo, Grant Koenig, Jace Hamblin)
 
 Communicare is a patient symptom-reporting application developed
 for TCSS 460 at the University of Washington Tacoma.

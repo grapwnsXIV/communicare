@@ -238,7 +238,7 @@ async function getSymptomReport(reportId) {
     const response = await fetch(`${serviceUrl}/internal/reports/${reportId}`,
         {
             headers: {
-                'X-Service-Key': process.env.INTERNAL_SERVICE_KEY
+                'x-api-key': process.env.INTERNAL_SERVICE_KEY
             },
             signal: AbortSignal.timeout(5000)
         }

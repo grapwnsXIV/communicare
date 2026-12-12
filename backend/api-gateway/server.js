@@ -62,7 +62,7 @@ async function proxyToSymptomService(req, res) {
     try {
         const targetUrl = `${SYMPTOM_SERVICE}${req.originalUrl}`;
         const headers = {
-            "X-Service-Key": INTERNAL_SERVICE_KEY
+            "x-api-key": INTERNAL_SERVICE_KEY
         };
 
         const options = {
@@ -100,15 +100,24 @@ async function proxyToSymptomService(req, res) {
 async function proxyToAuthentService(req, res) {
     try {
         const targetUrl = `${AUTHENT_SERVICE}${req.originalUrl}`;
+        if (!INTERNAL_SERVICE_KEY) {
+            return res.status(503).json({
+                error: "Report service key is not configured"
+            });
+        }
+
+        const headers = {
+            "x-api-key": INTERNAL_SERVICE_KEY
+        };
+
         const options = {
             method: req.method,
+            headers,
             signal: AbortSignal.timeout(5000)
         };
 
-        if (req.method !== "GET" && req.method  !== "HEAD") {
-            options.headers = {
-                "Content-Type": "application/json"
-            };
+        if (req.method !== "GET" && req.method !== "HEAD") {
+            headers["Content-Type"] = "application/json";
             options.body = JSON.stringify(req.body ?? {});
         }
 
