@@ -78,6 +78,7 @@ const symptomController = require('./controllers/symptomController');
 // Internal service-to-service report retrieval.
 app.get(
     '/internal/reports/:id',
+    requireInternalServiceKey,
     symptomController.getInternalReport
 );
 

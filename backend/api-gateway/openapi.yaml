@@ -250,8 +250,12 @@ paths:
                     enum: [ live, mock ]
         '400':
           description: Invalid symptom details
+        '429':
+          description: AI provider rate limit reached
         '502':
-          description: AI Agent unavailable or failed
+          description: Gateway could not reach the AI Agent Service
+        '503':
+          description: AI Agent Service, provider, or dependent service unavailable, or service key not configured
       operationId: post_api_ai_summarize
 
 
@@ -331,10 +335,12 @@ paths:
           description: Invalid report ID
         '404':
           description: Saved report not found
+        '429':
+          description: AI provider rate limit reached
         '502':
-          description: AI Agent or dependent service unavailable
+          description: Gateway could not reach the AI Agent Service
         '503':
-          description: AI Agent Service not configured
+          description: AI Agent Service, provider, or dependent service unavailable, or service key not configured
 
 
   /api/references/search:

@@ -48,10 +48,10 @@ paths:
           description: Invalid symptom details
         '401':
           description: Missing or invalid service API key
-        '502':
-          description: AI generation failed
+        '429':
+          description: Groq rate limit reached
         '503':
-          description: Service API key is not configured
+          description: AI provider failure or service API key is not configured
       operationId: post_api_ai_summarize
 
   /api/ai/summarize-report:
@@ -90,11 +90,10 @@ paths:
           description: Missing or invalid service API key
         '404':
           description: Report not found
-        '502':
-          description: AI or dependent service failed
+        '429':
+          description: Groq rate limit reached
         '503':
-          description: Service API key is not configured
-      operationId: post_api_ai_summarize_report
+          description: AI provider or dependent service failure, or service API key is not configured
 
 components:
   securitySchemes:
