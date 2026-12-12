@@ -18,7 +18,6 @@ const openApiDocument = YAML.parse(
 
 const PORT = Number(process.env.PORT || 3000);
 const SYMPTOM_SERVICE = process.env.SYMPTOM_SERVICE_URL || "http://127.0.0.1:4000";
-const AUTHENT_SERVICE = "http://localhost:4000";
 const AI_SERVICE = process.env.AI_SERVICE_URL || "http://127.0.0.1:4100";
 
 const REFERENCE_SERVICE = process.env.REFERENCE_SERVICE_URL || "http://127.0.0.1:4300";
@@ -99,7 +98,7 @@ async function proxyToSymptomService(req, res) {
 // forward requests to the symptom report service
 async function proxyToAuthentService(req, res) {
     try {
-        const targetUrl = `${AUTHENT_SERVICE}${req.originalUrl}`;
+        const targetUrl = `${SYMPTOM_SERVICE}${req.originalUrl}`;
         if (!INTERNAL_SERVICE_KEY) {
             return res.status(503).json({
                 error: "Report service key is not configured"

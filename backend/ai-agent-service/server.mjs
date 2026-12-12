@@ -183,9 +183,13 @@ console.log('Severity:', severity, typeof severity);
         );
     } catch (error) {
         console.error('AI summary error:', error.message);
-        return res.status(502).json({
-            error: 'Unable to generate symptom summary'
-        });
+    const statusCode = Number(error?.status) === 429 ? 429 : 503;
+
+    return res.status(statusCode).json({
+        error: statusCode === 429
+            ? 'AI provider rate limit reached. Try again shortly.'
+            : 'AI service is temporarily unavailable.'
+    });
     }
 });
 
@@ -496,8 +500,12 @@ toolsUsed.push('search_symptom_terms');
     } catch (error) {
         console.error('Report summarization failed:', error.message);
 
-        return res.status(502).json({
-            error: 'Unable to summarize saved report'
+        const statusCode = Number(error?.status) === 429 ? 429 : 503;
+
+        return res.status(statusCode).json({
+            error: statusCode === 429
+                ? 'AI provider rate limit reached. Try again shortly.'
+                : 'AI service is temporarily unavailable.'
         });
     }
 });
